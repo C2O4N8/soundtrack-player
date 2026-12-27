@@ -202,11 +202,42 @@ def check(browser):
     p.close()
 
 
+def check_order(browser):
+    p, errors = setup(browser, ROOT / 'static')
+    ids = list('abc')
+    def reorder(route):
+        payload = route.request.post_data_json
+        assert payload['expected'] == ids
+        ids[:] = payload['order']
+        route.fulfill(json={'ok': True, 'order': ids})
+    p.route('**/api/playlists', lambda r: r.fulfill(json={
+        'playlists': [dict(id=i, name=i, items=[]) for i in ids]}))
+    p.route('**/api/playlists/reorder', reorder)
+    p.click('#openPlaylists')
+    p.locator('#sideDrawer').evaluate('el => Promise.all(el.getAnimations().map(a => a.finished))')
+    handles = p.locator('.pl-grip')
+    handles.first.drag_to(handles.last)
+    p.wait_for_function("playlists.map(pl=>pl.id).join('')==='bca'")
+    assert p.evaluate('!currentPlaylistId && !document.querySelector("#mobileMenu").open')
+    handles.last.press('ArrowUp')
+    p.wait_for_function("playlists.map(pl=>pl.id).join('')==='bac'")
+    handles.first.click()
+    p.get_by_text('移到最下方', exact=True).click()
+    p.wait_for_function("playlists.map(pl=>pl.id).join('')==='acb'")
+    assert ids == list('acb') and not errors, errors
+    p.click('#drawerClose')
+    p.click('#chooseSources')
+    p.fill('#sourceFind', '网易')
+    assert p.locator('#setSources .set-src:visible').count() == 1
+    p.close()
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         check(browser)
         check_local(browser)
         check_dialogs(browser)
+        check_order(browser)
         browser.close()
         print('Playlist download, local picker and dialog UI PASS')

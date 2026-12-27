@@ -189,6 +189,30 @@ def register(app, playlists_path):
             out = [_public_playlist(pl, local_by_id, local_by_key) for pl in _data['playlists']]
         return jsonify({'playlists': out})
 
+    @bp.route('/playlists/reorder', methods=['POST'])
+    def api_reorder():
+        """Only rearrange existing objects. Do not overwrite concurrent edits."""
+        body = request.get_json(silent=True)
+        order = body.get('order') if isinstance(body, dict) else None
+        if not isinstance(order, list) or not all(isinstance(x, str) for x in order):
+            return jsonify(ok=False, error='无效的播放列表顺序'), 400
+        with _lock:
+            previous = _data['playlists']
+            ids = [pl['id'] for pl in previous]
+            if body.get('expected') != ids:
+                return jsonify(ok=False, error='播放列表已变化，已重新加载，请再试一次'), 409
+            if len(order) != len(ids) or len(set(order)) != len(ids) or set(order) != set(ids):
+                return jsonify(ok=False, error='播放列表缺失或重复'), 400
+            if order != ids:
+                by_id = dict(zip(ids, previous))
+                _data['playlists'] = [by_id[pid] for pid in order]
+                try:
+                    _save()
+                except OSError:
+                    _data['playlists'] = previous
+                    return jsonify(ok=False, error='无法保存播放列表顺序'), 500
+        return jsonify(ok=True, order=order)
+
     @bp.route('/playlists', methods=['POST'])
     def api_create():
         body = request.get_json(silent=True) or {}

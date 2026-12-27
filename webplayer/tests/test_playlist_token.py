@@ -32,6 +32,22 @@ class PlaylistTest(unittest.TestCase):
         self.local = local.start()
         self.addCleanup(local.stop)
 
+    def test_reorder(self):
+        add = lambda name: self.client.post('/api/playlists', json={'name': name}).get_json()['playlist']['id']
+        a, b = add('A'), add('B')
+        ids = ['p', a, b]
+        def save(order):
+            return self.client.post('/api/playlists/reorder', json={'expected': ids, 'order': order})
+        for invalid in (['p', b], [a, a, b], ['p', a, 'other'], [None, a, b]):
+            self.assertEqual(save(invalid).status_code, 400)
+        with patch.object(playlists, '_save', side_effect=OSError):
+            self.assertEqual(save(ids[::-1]).status_code, 500)
+        self.assertEqual(save(ids[::-1]).status_code, 200)
+        self.assertEqual(save(ids).status_code, 409)
+        playlists.init(playlists._file)
+        self.assertEqual([pl['id'] for pl in playlists._data['playlists']], ids[::-1])
+        self.assertEqual(playlists._find('p')['items'][0]['id'], 'part')
+
     def test_recovery(self):
         with patch.object(playlists.search_engine, 'REGISTRY') as registry, \
              patch.object(playlists.source_index, 'is_index_source', return_value=True), \

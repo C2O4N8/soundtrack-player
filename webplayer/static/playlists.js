@@ -67,7 +67,9 @@ function renderPlaylistsView() {
     const total = pl.items.length;
     const down = pl.items.filter(isPlItemDownloaded).length;
     return `<li class="pl-row" data-pid="${esc(pl.id)}" title="点击打开播放列表">
-      <span class="q-idx">≡</span>
+      <button type="button" class="pl-grip" aria-label="调整「${esc(pl.name)}」的位置" title="拖动排序，或点击选择位置（↑ ↓）" ${playlists.length < 2 ? 'disabled' : ''}>
+        <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+      </button>
       <span class="q-main"><span class="q-name">${esc(pl.name)}</span><span class="q-sub">${total} 首 · ${down} 首已下载</span></span>
       <span class="lib-act">
         <button type="button" class="lib-btn pl-row-play" title="按顺序播放整个列表" ${pl.items.some(it => !missingFile(it)) ? '' : 'disabled'}>${ICON_PLAY}</button>
@@ -273,9 +275,139 @@ $('#plPickerNewBtn').onclick = async () => {
 };
 
 /* ---------------- drawer interactions ---------------- */
+const playlistOrder = (() => {
+  const list = $('#plList'), pane = list.closest('.side-pane');
+  let busy = false, drag = null, ignoreClick = false;
+  const index = id => playlists.findIndex(p => p.id === id);
+
+  async function move(id, to, focus = true) {
+    const from = index(id);
+    if (busy || from < 0 || to < 0 || to >= playlists.length || from === to) return;
+    const expected = playlists.map(pl => pl.id), order = expected.slice();
+    order.splice(to, 0, order.splice(from, 1)[0]);
+    busy = true;
+    list.setAttribute('aria-busy', 'true');
+    try {
+      const res = await fetch('/api/playlists/reorder', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({expected, order}), signal:AbortSignal.timeout(10000),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || '保存顺序失败');
+      if (playlists.length !== order.length || order.some(pid => !findPlaylist(pid))) {
+        await loadPlaylists();
+        return;
+      }
+      ++playlistVersion;
+      playlists = order.map(findPlaylist);
+      renderPlaylistsView();
+      if (plPickerTrack) renderPickerList();
+      const handle = list.querySelector(`[data-pid="${CSS.escape(id)}"] .pl-grip`);
+      if (focus && handle && !currentPlaylistId && activeTab === 'playlists') {
+        handle.focus({preventScroll:true});
+        handle.scrollIntoView({block:'nearest'});
+      }
+    } catch (err) {
+      toast(err instanceof TypeError || err.name === 'TimeoutError' ? '未能保存顺序，正在重新加载' : err.message);
+      await loadPlaylists();
+    } finally {
+      busy = false;
+      list.removeAttribute('aria-busy');
+    }
+  }
+
+  function menu(pid) {
+    if (ignoreClick || busy || playlists.length < 2) return;
+    const i = index(pid), last = playlists.length - 1;
+    if (i < 0) return;
+    const actions = [];
+    if (i > 0) actions.push({label:'上移', run:() => move(pid,i-1)});
+    if (i < last) actions.push({label:'下移', run:() => move(pid,i+1)});
+    if (i > 1) actions.push({label:'移到最上方', run:() => move(pid,0)});
+    if (i < last-1) actions.push({label:'移到最下方', run:() => move(pid,last)});
+    showMobileMenu(playlists[i].name, `第 ${i+1} 个，共 ${last+1} 个播放列表`, actions);
+  }
+
+  list.addEventListener('keydown', e => {
+    const handle = e.target.closest('.pl-grip');
+    if (!handle || drag || !['ArrowUp','ArrowDown','Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const id = handle.closest('.pl-row').dataset.pid;
+    move(id, {ArrowUp:index(id)-1, ArrowDown:index(id)+1, Home:0, End:playlists.length-1}[e.key]);
+  });
+  list.addEventListener('pointerdown', e => {
+    const handle = e.target.closest('.pl-grip:enabled');
+    if (!handle || e.button !== 0 || !e.isPrimary || drag || busy) return;
+    const row = handle.closest('.pl-row'), rows = Array.from(list.children);
+    const i = rows.indexOf(row);
+    const pitch = rows[1].offsetTop - rows[0].offsetTop;
+    drag = {handle, row, rows, pitch, i, target:i, pointer:e.pointerId, y:e.clientY,
+      start:e.clientY, top:pane.scrollTop, frame:0, moving:false};
+    handle.setPointerCapture(e.pointerId);
+  });
+  function frame() {
+    const d = drag;
+    if (!d || !d.moving) return;
+    if (!d.row.isConnected || pane.hidden || !drawer.classList.contains('open')) { finish(false); return; }
+    const rect = pane.getBoundingClientRect();
+    const edge = d.y < rect.top+38 ? d.y-rect.top-38 : Math.max(0,d.y-rect.bottom+38);
+    if (edge) pane.scrollTop += clamp(edge / 3, -14, 14);
+    const offset = clamp(d.y - d.start + pane.scrollTop - d.top, -d.i*d.pitch, (d.rows.length-1-d.i)*d.pitch);
+    d.row.style.transform = `translateY(${offset}px)`;
+    const target = d.i + Math.round(offset / d.pitch);
+    if (target !== d.target) {
+      d.target = target;
+      d.rows.forEach((r, i) => {
+        if (i !== d.i) r.style.transform = i > d.i && i <= target ? `translateY(-${d.pitch}px)`
+          : i < d.i && i >= target ? `translateY(${d.pitch}px)` : '';
+      });
+    }
+    d.frame = requestAnimationFrame(frame);
+  }
+  list.addEventListener('pointermove', e => {
+    if (!drag || drag.pointer !== e.pointerId) return;
+    drag.y = e.clientY;
+    if (!drag.moving && Math.abs(drag.y-drag.start) >= 4) {
+      drag.moving = true;
+      drag.row.classList.add('moving');
+      list.classList.add('sorting');
+      frame();
+    }
+  });
+  function finish(save, e) {
+    const d = drag;
+    if (!d || (e && e.pointerId !== d.pointer)) return;
+    if (save && d.moving) {
+      cancelAnimationFrame(d.frame);
+      d.y = e.clientY;
+      frame();
+      if (!drag) return;
+    }
+    drag = null;
+    cancelAnimationFrame(d.frame);
+    if (d.handle.hasPointerCapture(d.pointer)) d.handle.releasePointerCapture(d.pointer);
+    if (!d.moving) return;
+    ignoreClick = true;
+    setTimeout(() => { ignoreClick = false; }, 0);
+    d.rows.forEach(r => { r.style.transform = ''; });
+    d.row.classList.remove('moving');
+    list.classList.remove('sorting');
+    if (save) move(d.row.dataset.pid, d.target, false);
+  }
+  list.addEventListener('pointerup', e => finish(true,e));
+  for (const name of ['pointercancel', 'lostpointercapture']) list.addEventListener(name, e => finish(false,e));
+  window.addEventListener('blur', () => finish(false));
+  window.addEventListener('keydown', e => {
+    if (drag && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+  }, true);
+  return {menu};
+})();
+
 $('#plList').addEventListener('click', (e) => {
   const row = e.target.closest('.pl-row'); if (!row) return;
   const pid = row.dataset.pid;
+    if (e.target.closest('.pl-grip')) { playlistOrder.menu(pid); return; }
   if (e.target.closest('.pl-row-play')) { playPlaylist(pid); return; }
   currentPlaylistId = pid;
   renderPlaylistsView();

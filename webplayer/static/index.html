@@ -6,16 +6,16 @@
 <title>声轨 · Soundtrack</title>
 <meta name="theme-color" content="#151126">
 <link rel="icon" type="image/svg+xml">
-<script src="/static/theme-boot.js?v=0.2.0"></script>
-<link rel="stylesheet" href="/static/style.css?v=0.2.0">
-<link rel="stylesheet" href="/static/panels.css?v=0.2.0">
-<link rel="stylesheet" href="/static/settings.css?v=0.2.0">
-<link rel="stylesheet" href="/static/parts.css?v=0.2.0">
-<link rel="stylesheet" href="/static/themes.css?v=0.2.0">
-<link rel="stylesheet" href="/static/cookies.css?v=0.2.0">
-<link rel="stylesheet" href="/static/desktop.css?v=0.2.0">
-<link rel="stylesheet" href="/static/contrast.css?v=0.2.0">
-<link rel="stylesheet" href="/static/mobile.css?v=0.2.0">
+<script src="/static/theme-boot.js?v=0.3.0"></script>
+<link rel="stylesheet" href="/static/style.css?v=0.3.0">
+<link rel="stylesheet" href="/static/panels.css?v=0.3.0">
+<link rel="stylesheet" href="/static/settings.css?v=0.3.0">
+<link rel="stylesheet" href="/static/parts.css?v=0.3.0">
+<link rel="stylesheet" href="/static/themes.css?v=0.3.0">
+<link rel="stylesheet" href="/static/cookies.css?v=0.3.0">
+<link rel="stylesheet" href="/static/desktop.css?v=0.3.0">
+<link rel="stylesheet" href="/static/contrast.css?v=0.3.0">
+<link rel="stylesheet" href="/static/mobile.css?v=0.3.0">
 </head>
 <body>
 <header class="topbar">
@@ -37,7 +37,8 @@
 </header>
 
 <div class="sourcebar">
-  <button type="button" id="allSourcesBtn" title="选中全部已启用的音乐源">全部音源</button>
+  <button type="button" id="chooseSources" title="添加或关闭搜索音源">＋ 选音源</button>
+  <button type="button" id="allSourcesBtn" title="选中全部已启用的音乐源">全选</button>
   <div class="chips" id="chips"></div>
   <span class="sourcebar-hint" id="searchStatus" role="status"></span>
 </div>
@@ -185,7 +186,7 @@
   </button>
   <div class="nav-bottom">
     <button type="button" id="cookieBtn" class="nav-item" title="账号与 Cookie 管理"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2c0-3 3.5-5 8-5s8 2 8 5v2"/></svg><span>账号管理</span></button>
-    <button type="button" id="updateBtn" class="nav-item" title="检查声轨软件更新" aria-label="检查声轨软件更新"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg><span>声轨 <span id="updateLabel">v0.2.0</span></span></button>
+    <button type="button" id="updateBtn" class="nav-item" title="检查声轨软件更新" aria-label="检查声轨软件更新"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg><span>声轨 <span id="updateLabel">v0.3.0</span></span></button>
   </div>
 </nav>
 
@@ -283,7 +284,8 @@
         <div class="set-hint" id="downloadHint">请选择已有的本机文件夹。保存后只影响新任务，已下载的文件留在原处。</div>
       </section>
       <section class="set-sec">
-        <h3>音乐源 <small>勾选后可在搜索页继续筛选</small></h3>
+        <h3>音乐源 <small>勾选并保存，返回搜索页后可自由切换</small></h3>
+        <input id="sourceFind" type="search" aria-label="查找音源" placeholder="按名称查找，例如网易云、QQ、酷狗" autocomplete="off">
         <div class="set-src-actions">
           <button type="button" class="mini-btn" id="setSrcDefault">恢复默认（仅 B 站）</button>
           <button type="button" class="mini-btn" id="setSrcAll">全选</button>
@@ -291,6 +293,7 @@
           <span class="set-src-count" id="setSrcCount"></span>
         </div>
         <div class="set-sources" id="setSources"></div>
+        <p id="noSourceMatch" class="set-hint" hidden>没有匹配的音源，试试其他名称。</p>
       </section>
       <section class="set-sec">
         <h3>账号登录 / Cookie <small>可选 · 默认使用 musicdl 的公开接口</small></h3>
@@ -306,7 +309,7 @@
         <div class="set-hint">程序会在系统 PATH 和项目的 tools\bin 目录中查找工具。依赖自检仅用于检查本机是否安装了 musicdl 上游可能用到的通用工具；请使用本人合法账号与平台授权的方式，遵守各平台服务条款及 musicdl 上游说明。安装新工具后重启服务生效。</div>
       </section>
       <section class="set-sec">
-        <h3>声轨软件更新 <small id="appVersion">v0.2.0</small></h3>
+        <h3>声轨软件更新 <small id="appVersion">v0.3.0</small></h3>
         <label class="set-check"><input type="checkbox" id="setAppAuto">启动时自动检查并下载新版，下次打开时覆盖更新</label>
         <label class="set-check"><input type="checkbox" id="setAppProxy">通过 gh-proxy.com 加速安装包下载</label>
         <div class="set-hint">版本和校验值来自 GitHub Releases。保留下载、歌单、账号和设置。</div>
@@ -337,19 +340,19 @@
 </dialog>
 <audio id="audio" crossorigin="anonymous"></audio>
 <div class="toast" id="toast" role="status"></div>
-<script src="/static/app.js?v=0.2.0"></script>
-<script src="/static/dialogs.js?v=0.2.0"></script>
-<script src="/static/results.js?v=0.2.0"></script>
-<script src="/static/events.js?v=0.2.0"></script>
-<script src="/static/player.js?v=0.2.0"></script>
-<script src="/static/parts.js?v=0.2.0"></script>
-<script src="/static/panels.js?v=0.2.0"></script>
-<script src="/static/folders.js?v=0.2.0"></script>
-<script src="/static/playlists.js?v=0.2.0"></script>
-<script src="/static/theme.js?v=0.2.0"></script>
-<script src="/static/desktop.js?v=0.2.0"></script>
-<script src="/static/cookies.js?v=0.2.0"></script>
-<script src="/static/settings.js?v=0.2.0"></script>
-<script src="/static/tasks.js?v=0.2.0"></script>
+<script src="/static/app.js?v=0.3.0"></script>
+<script src="/static/dialogs.js?v=0.3.0"></script>
+<script src="/static/results.js?v=0.3.0"></script>
+<script src="/static/events.js?v=0.3.0"></script>
+<script src="/static/player.js?v=0.3.0"></script>
+<script src="/static/parts.js?v=0.3.0"></script>
+<script src="/static/panels.js?v=0.3.0"></script>
+<script src="/static/folders.js?v=0.3.0"></script>
+<script src="/static/playlists.js?v=0.3.0"></script>
+<script src="/static/theme.js?v=0.3.0"></script>
+<script src="/static/desktop.js?v=0.3.0"></script>
+<script src="/static/cookies.js?v=0.3.0"></script>
+<script src="/static/settings.js?v=0.3.0"></script>
+<script src="/static/tasks.js?v=0.3.0"></script>
 </body>
 </html>

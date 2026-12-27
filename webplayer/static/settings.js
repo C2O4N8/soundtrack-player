@@ -40,11 +40,31 @@ async function loadSettings() {
 
 function renderSourceChecks() {
   if (!settingsDraft) return;
+  $('#sourceFind').value = '';
+  $('#noSourceMatch').hidden = true;
   const set = new Set(settingsDraft.enabledSources || []);
   const wrap = $('#setSources');
   wrap.innerHTML = allSources.map(src => `<label class="set-src${set.has(src.id) ? ' on' : ''}" title="${esc(src.id)}${src.index_mode ? ' · 索引模式：只取搜索索引，点播/下载时再解析音频' : ' · 原版搜索：搜索时即解析音频直链'}"><input type="checkbox" data-id="${esc(src.id)}"${set.has(src.id) ? ' checked' : ''}><span>${esc(src.label)}${src.index_mode ? '<i class="set-src-mode">索引</i>' : ''}</span></label>`).join('');
   updateSrcCount();
+  wrap.scrollTop = 0;
 }
+$('#sourceFind').oninput = e => {
+  const q = e.target.value.trim().toLowerCase();
+  const rows = $$('#setSources .set-src');
+  rows.forEach((row, i) => {
+    const src = allSources[i];
+    row.hidden = ![src.label, src.short, src.id].join(' ').toLowerCase().includes(q);
+  });
+  $('#noSourceMatch').hidden = rows.some(row => !row.hidden);
+  $('#setSources').scrollTop = 0;
+};
+$('#chooseSources').onclick = () => {
+  openSettings();
+  if (!settingsDraft) return;
+  const find = $('#sourceFind');
+  find.closest('.set-sec').scrollIntoView({block:'start'});
+  if (matchMedia('(pointer:fine)').matches) find.focus({preventScroll:true});
+};
 function updateSrcCount() {
   const n = settingsDraft ? settingsDraft.enabledSources.length : 0;
   $('#setSrcCount').textContent = `已启用 ${n} / ${allSources.length}`;

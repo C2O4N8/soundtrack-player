@@ -112,6 +112,7 @@ function renderChips() {
 
 function syncSourceButtons() {
   const all = $$('.chip');
+  $('#allSourcesBtn').hidden = all.length < 2;
   for (const chip of all) chip.setAttribute('aria-pressed', String(chip.classList.contains('on')));
   $('#allSourcesBtn').setAttribute('aria-pressed', String(all.length > 0 && all.every(c => c.classList.contains('on'))));
 }

@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 import requests
 
-VERSION = '0.2.0'
+VERSION = '0.3.0'
 REPO = 'C2O4N8/soundtrack-player'
 ASSET = 'Soundtrack-Windows-x64.zip'
 ROOT = Path(__file__).resolve().parents[1]

@@ -1,4 +1,12 @@
 /* ---------- side drawer: queue / downloaded library / download tasks ---------- */
+.pl-grip{flex:none;display:grid;place-items:center;touch-action:none;cursor:grab;background:none;color:var(--muted);width:36px;height:40px;border:0;border-radius:10px;margin-inline:-6px -2px}
+.pl-grip:disabled{opacity:.38;cursor:default}
+.pl-grip:is(:hover,:focus-visible):enabled{background:var(--tint);color:var(--amber)}
+.pl-list.sorting{user-select:none;cursor:grabbing}
+.pl-list.sorting .pl-row:not(.moving){transition:transform .14s ease}
+.pl-list .pl-row.moving{position:relative;z-index:2;box-shadow:0 8px 22px #0003,inset 0 0 0 1px var(--amber);background:var(--ink-3)}
+.pl-row.moving .pl-grip{cursor:grabbing;color:var(--amber)}
+.pl-list[aria-busy=true] .pl-grip{cursor:progress}
 .side-drawer{position:fixed;top:0;bottom:var(--player-h);right:0;width:400px;background:var(--ink-2);
   border-left:1px solid var(--line);z-index:6;display:flex;flex-direction:column;
   transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
