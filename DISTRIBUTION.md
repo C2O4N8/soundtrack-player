@@ -17,16 +17,16 @@
 
 ## 朋友试用
 
-只发 `Soundtrack-Windows-x64.zip`。它包含启动脚本、在线安装脚本、Python 业务代码、网页与图标、已编译的原生窗口和说明。它需要网络安装依赖，不能只取其中的 EXE。
+只发 `Soundtrack-Windows-x64.zip`。它包含根目录 `Soundtrack.exe`、启动脚本、在线安装脚本、Python 业务代码、网页与图标、已编译的原生窗口和说明。首次使用仍需先运行 `setup.cmd` 安装依赖，不能只取其中的 EXE。
 
 1. 在 Windows x64 安装 Python 3.13 x64，确认安装了 Microsoft Edge WebView2 Runtime。完整解压到本人可写的文件夹，建议使用较短路径。
 2. 双击 `setup.cmd`。脚本在当前目录建立 `.venv`，从 Python 包索引安装依赖，从 NuGet 下载并核验固定版本的 WebView2 SDK，提取三个 DLL 和对应说明。若桌面组件准备失败，按提示启动浏览器版。
-3. 双击 `musicdl-desktop.cmd`。浏览器版用 `musicdl-web.cmd`，在浏览器访问控制台打印的地址。可在设置查看缺少的外部工具。两包都没有捆绑 FFmpeg 等第三方工具。
+3. 安装完成后可直接双击根目录 `Soundtrack.exe` 打开桌面版，也可双击 `musicdl-desktop.cmd`。浏览器版用 `musicdl-web.cmd`，在浏览器访问控制台打印的地址。可在设置查看缺少的外部工具。两包都没有捆绑 FFmpeg 等第三方工具。
 4. 仅使用自己获授权的音频和账号。若要再转发，请发原始压缩包，使用过的目录可能含明文 Cookie、歌单和本地路径。
 
 ## GitHub 源码
 
-把 `Soundtrack-source.zip` 解压到新的空目录。以解压后包含 `README.md`、`.gitignore`、`setup.cmd` 和 `webplayer/` 的目录作为仓库根。源码版包含原生源码、构建脚本、生成图标的脚本、SVG 和 ICO、自动化测试和导出脚本。`setup.cmd` 会在本地编译原生窗口。源码树中不带 EXE 和 DLL。
+把 `Soundtrack-source.zip` 解压到新的空目录。以解压后包含 `README.md`、`.gitignore`、`setup.cmd` 和 `webplayer/` 的目录作为仓库根。源码版包含原生源码、启动器源码、构建脚本、生成图标的脚本、SVG 和 ICO、自动化测试和导出脚本。`setup.cmd` 会在本地编译原生窗口。源码树中不带 EXE 和 DLL。
 
 首次公开前逐项检查待提交清单、署名、素材来源和项目自己的 LICENSE。当前没有为本项目代选许可证。安装基线为 musicdl 2.14.2，其随包声明为 Copyright (c) 2018–2026 CharlesPikachu，许可为 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)。保留上游说明，另行核对拟发布代码的授权范围。若后续新增 LICENSE 等文件，请同步加入导出清单。
 
