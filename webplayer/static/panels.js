@@ -268,6 +268,7 @@ function renderLibList() {
             <button type="button" class="lib-btn lib-add" title="添加至播放列表" aria-label="添加至播放列表" aria-haspopup="dialog">${ICON_ADD}</button>
             <a class="lib-btn lib-save" href="${t.stream}?download=1" title="另存到浏览器下载目录" aria-label="另存为" download>${ICON_DL}</a>
             <button type="button" class="lib-btn lib-del" title="删除本地文件" aria-label="删除本地文件">${ICON_TRASH}</button>
+            <button type="button" class="compact-only track-more" aria-label="更多操作" aria-haspopup="dialog">${ICON_MORE}</button>
           </span>
         </span>
         <span class="q-sub">${esc(t.singers)} · ${esc(t.source_label)}${meta ? ' · ' + esc(meta) : ''}</span>
@@ -289,6 +290,16 @@ $('#libList').addEventListener('click', async (e) => {
   if (e.target.closest('.lib-save')) { e.stopPropagation(); return; }  // let the anchor download
   e.preventDefault();
   if (e.target.closest('.lib-add')) { openPlaylistPicker(catalog.get(id)); return; }
+  if (e.target.closest('.track-more')) {
+    const t = catalog.get(id);
+    if (t) showMobileMenu(t.song_name, [t.singers, t.ext.toUpperCase(), t.file_size, t.duration].filter(Boolean).join(' · '), [
+      {label:'播放', run:() => playLocalFromLibrary(id)},
+      {label:'下一首播放', run:() => playNextInsert(id)},
+      {label:'另存为', href:t.stream + '?download=1'},
+      {label:'删除本地文件', danger:true, run:() => deleteLocal(id)},
+    ]);
+    return;
+  }
   if (e.target.closest('.lib-del')) { await deleteLocal(id); return; }
   if (!catalog.has(id)) return;
   playLocalFromLibrary(id);
@@ -311,6 +322,15 @@ async function deleteLocal(id) {
 }
 
 $('#libPlayAllBtn').onclick = () => playFromList('library', null);
+$('#libMoreBtn').onclick = () => showMobileMenu('下载位置', $('#libDir').textContent, [
+  {label:'刷新已下载', run:() => $('#libRefreshBtn').click()},
+  {label:'打开文件夹', run:() => $('#libRevealBtn').click()},
+  {label:'更改位置', run:() => $('#libChangeDir').click()},
+]);
+$('#plMoreBtn').onclick = () => showMobileMenu($('#plDetailName').textContent, '', [
+  {label:'重命名', run:() => $('#plRenameBtn').click()},
+  {label:'删除播放列表', danger:true, run:() => $('#plDeleteBtn').click()},
+]);
 $('#libShuffleBtn').onclick = () => playShuffled('library');
 $('#libRefreshBtn').onclick = async () => { toast(await loadLibrary() ? '已刷新已下载列表' : '刷新失败，请重试'); };
 $('#libRevealBtn').onclick = async () => {

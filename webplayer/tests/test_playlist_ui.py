@@ -42,13 +42,20 @@ def check_local(browser):
     p.wait_for_selector('#plPickError')
     assert p.locator('#plPickError').inner_text() == '文件不存在'
     p.keyboard.press('Escape')
-    p.click('[data-tab=playlists]')
+    assert first.locator('.lib-save').is_hidden()
+    first.locator('.track-more').click()
+    assert p.locator('#mobileMenu a').get_attribute('href') == '/api/local/0?download=1'
+    p.click('#mobileMenuActions .danger')
+    p.click('#actionCancel')
+    assert p.evaluate("queue.join() === 'local:9' && localItems.length === 1200")
+    p.click('#openPlaylists')
     p.click('.pl-row[data-pid=p]')
     p.wait_for_selector('.pl-item .pl-flag.down')
     assert not p.locator('.pl-item .pl-item-download').count()
     lists[0]['items'][0]['downloaded'] = False
     p.evaluate('loadPlaylists()')
-    p.wait_for_selector('.pl-item.missing .pl-item-play:disabled')
+    p.wait_for_selector('.pl-item.missing .pl-flag.missing')
+    assert p.is_disabled('.pl-item.missing .pl-item-play')
     assert not p.locator('.pl-item .pl-item-download').count()
     assert p.locator('#plPlayAllBtn').is_disabled()
     p.click('.pl-item .q-main')

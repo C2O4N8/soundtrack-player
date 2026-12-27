@@ -95,6 +95,7 @@ function createRow(t) {
       <button type="button" class="a-add" title="加入播放列表">${ICON_ADD}</button>
       <button type="button" class="a-next" title="下一首播放（插入播放队列，不保存到播放列表）">${ICON_PLAY_NEXT}</button>
       <button type="button" class="a-dl" title="下载">${ICON_DL}</button>
+      <button type="button" class="compact-only track-more" aria-label="更多操作" aria-haspopup="dialog">${ICON_MORE}</button>
     </div>`;
   return li;
 }
@@ -195,7 +196,13 @@ function onChipFilterChanged(chip) {
 (function bindResultDelegation() {
   const list = $('#results'); if (!list) return;
   list.addEventListener('click', (e) => {
-    const btn = e.target.closest('.a-play,.a-add,.a-next,.a-dl'); if (!btn) return;
+    const btn = e.target.closest('.a-play,.a-add,.a-next,.a-dl,.track-more');
+    if (!btn) {
+      if (!compactLayout.matches || e.target.closest('button,a')) return;
+      const row = e.target.closest('.row[data-track-id]');
+      if (row) playSingle(row.dataset.trackId);
+      return;
+    }
     const row = btn.closest('.row[data-track-id]'); if (!row) return;
     const id = row.dataset.trackId, t = catalog.get(id); if (!t) return;
     e.stopPropagation();
@@ -203,9 +210,14 @@ function onChipFilterChanged(chip) {
     else if (btn.classList.contains('a-add')) { if (typeof openPlaylistPicker === 'function') openPlaylistPicker(t); }
     else if (btn.classList.contains('a-next')) playNextInsert(id);
     else if (btn.classList.contains('a-dl')) { if (typeof startDownload === 'function') startDownload(t, btn); }
+    else if (btn.classList.contains('track-more')) showMobileMenu(t.song_name, [t.singers,t.source,t.duration,t.file_size].filter(Boolean).join(' · '), [
+      {label:'播放', run:() => playSingle(id)},
+      {label:'下一首播放', run:() => playNextInsert(id)},
+      {label:'下载', run:() => startDownload(t, row.querySelector('.a-dl'))},
+    ]);
   });
   list.addEventListener('dblclick', (e) => {
-    if (e.target.closest('button')) return;
+    if (compactLayout.matches || e.target.closest('button')) return;
     const row = e.target.closest('.row[data-track-id]'); if (!row) return;
     playSingle(row.dataset.trackId);
   });

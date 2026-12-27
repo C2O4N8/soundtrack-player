@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/static/cookies.css?v=0.2.0">
 <link rel="stylesheet" href="/static/desktop.css?v=0.2.0">
 <link rel="stylesheet" href="/static/contrast.css?v=0.2.0">
+<link rel="stylesheet" href="/static/mobile.css?v=0.2.0">
 </head>
 <body>
 <header class="topbar">
@@ -74,7 +75,7 @@
       </svg>
     </div>
     <h2>今天想听什么？</h2>
-    <p>搜索歌名或艺人，或从左侧打开你的播放列表。</p>
+    <p>搜索歌名或艺人，或打开你的播放列表。</p>
   </div>
 </main>
 
@@ -126,6 +127,7 @@
         <button type="button" class="mini-btn" id="plShuffleBtn">随机播放</button>
         <button type="button" class="mini-btn" id="plRenameBtn">重命名</button>
         <button type="button" class="mini-btn" id="plDeleteBtn">删除列表</button>
+        <button type="button" class="mini-btn compact-only" id="plMoreBtn" aria-haspopup="dialog">管理</button>
       </div>
       <ul class="q-list" id="plItemList"></ul>
       <div class="side-empty" id="plItemEmpty">这个播放列表还是空的。<br>在搜索结果或已下载中点 ＋ 即可添加。</div>
@@ -138,6 +140,7 @@
       <button type="button" class="mini-btn" id="libShuffleBtn">随机播放</button>
       <button type="button" class="mini-btn" id="libRefreshBtn">刷新</button>
       <button type="button" class="mini-btn" id="libRevealBtn">打开文件夹</button>
+      <button type="button" class="mini-btn compact-only" id="libMoreBtn" aria-haspopup="dialog">更多</button>
     </div>
     <div class="lib-location"><div class="lib-dir" id="libDir"></div><button type="button" class="mini-btn" id="libChangeDir">更改位置</button></div>
     <ul class="q-list lib-list" id="libList"></ul>
@@ -157,21 +160,21 @@
   <div class="brand"><span id="brandMark" aria-hidden="true"></span>
     <div class="brand-text"><h1>声轨</h1><p>Soundtrack</p></div>
   </div>
-  <button type="button" id="homeBtn" class="nav-item" title="搜索音乐"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索音乐</span></button>
+  <button type="button" id="homeBtn" data-short="搜索" aria-label="搜索音乐" class="nav-item" title="搜索音乐"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索音乐</span></button>
   <p class="nav-title">我的音乐</p>
-  <button type="button" class="tool-btn" id="openQueue" data-open="queue" title="播放队列">
+  <button type="button" class="tool-btn" id="openQueue" data-short="队列" aria-label="播放队列" data-open="queue" title="播放队列">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M4 12h12M4 18h8"/><path d="M18 14l4 3-4 3z" fill="currentColor" stroke="none"/></svg>
     <span>播放队列</span><span class="tool-badge" id="queueBadge">0</span>
   </button>
-  <button type="button" class="tool-btn" id="openPlaylists" data-open="playlists" title="播放列表">
+  <button type="button" class="tool-btn" id="openPlaylists" data-short="歌单" aria-label="播放列表" data-open="playlists" title="播放列表">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h11M4 18h7"/><circle cx="17" cy="17" r="3"/><path d="M20 17V8l2 1"/></svg>
     <span>播放列表</span><span class="tool-badge" id="playlistBadge">0</span>
   </button>
-  <button type="button" class="tool-btn" id="openLibrary" data-open="library" title="已下载">
+  <button type="button" class="tool-btn" id="openLibrary" data-short="已下载" aria-label="已下载" data-open="library" title="已下载">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5m0 0l-2.2-2.2M12 16l2.2-2.2"/></svg>
     <span>已下载</span><span class="tool-badge" id="libBadge">0</span>
   </button>
-  <button type="button" class="tool-btn" id="openTasks" data-open="tasks" title="下载任务">
+  <button type="button" class="tool-btn" id="openTasks" data-short="任务" aria-label="下载任务" data-open="tasks" title="下载任务">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
     <span>下载任务</span><span class="tool-badge" id="taskBadge">0</span>
   </button>
@@ -314,6 +317,11 @@
     </div>
   </div>
 </div>
+<dialog id="mobileMenu" class="modal-card" aria-labelledby="mobileMenuTitle" aria-describedby="mobileMenuSub">
+  <div class="modal-head"><span id="mobileMenuTitle"></span><button type="button" id="mobileMenuClose" class="modal-x" aria-label="关闭">✕</button></div>
+  <p id="mobileMenuSub"></p>
+  <div id="mobileMenuActions"></div>
+</dialog>
 <audio id="audio" crossorigin="anonymous"></audio>
 <div class="toast" id="toast" role="status"></div>
 <script src="/static/app.js?v=0.2.0"></script>

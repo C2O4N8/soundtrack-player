@@ -27,6 +27,8 @@ const SVG = (inner, w = 16) => `<svg viewBox="0 0 24 24" width="${w}" height="${
 const ICON_PLAY = `<svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>`;
 const ICON_DL = SVG('<path d="M12 3v10m0 0l-4-4m4 4l4-4M5 19h14"/>');
 const ICON_ADD = SVG('<path d="M12 5v14M5 12h14"/>');
+const ICON_MORE = SVG('<path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/>', 20);
+const compactLayout = matchMedia('(max-width:670px)');
 const ICON_PLAY_NEXT = SVG('<path d="M3 6h11M3 12h7M3 18h7"/><path d="M17 8v8l5-4z" fill="currentColor" stroke="none"/><path d="M22 7v10"/>');
 const ICON_TRASH = SVG('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>');
 const ICON_VOL = SVG('<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>', 18);

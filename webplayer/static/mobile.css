@@ -1,0 +1,121 @@
+/* Independent of the desktop palette and the optional glass surface. */
+html .compact-only { display: none }
+#mobileMenu { width:min(420px,100%) }
+#mobileMenuTitle, #mobileMenuSub { overflow-wrap:anywhere; min-width:0 }
+#mobileMenuClose { flex:none }
+#mobileMenuSub { padding:0 22px 16px; color:var(--muted); font-size:13px }
+#mobileMenuActions { display:grid; padding:0 12px 12px }
+#mobileMenuActions :is(a,button) {
+  display:flex; align-items:center; min-height:48px; padding:0 12px; font-size:15px;
+  border-radius:12px; color:var(--text)
+}
+#mobileMenuActions :is(a,button):is(:hover,:focus-visible) { background:var(--tint) }
+#mobileMenuActions .danger { color:#ff9da9 }
+[data-theme=ivory] #mobileMenuActions .danger { color:#ae2041 }
+
+@media (max-width:670px) {
+  :root { --gutter:16px; --player-h:118px; --nav-h:calc(62px + env(safe-area-inset-bottom)) }
+  body {
+    --foot:calc(var(--nav-h) + var(--player-h));
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr) var(--player-h) var(--nav-h);
+    grid-template-areas:"top" "sources" "main" "player" "nav"
+  }
+  html.desktop body {
+    grid-template-rows:var(--titlebar-h) auto auto minmax(0,1fr) var(--player-h) var(--nav-h);
+    grid-template-areas:"title" "top" "sources" "main" "player" "nav"
+  }
+  body:has(#player[data-empty=true]):not(:has(#queueBadge.show)) { --player-h:0px }
+  body:not(:has(#queueBadge.show)) #player[data-empty=true] { display:none }
+  .side-tools {
+    display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:stretch;
+    padding:4px 6px calc(4px + env(safe-area-inset-bottom)); gap:0;
+    overflow:visible; border-top:1px solid var(--line); border-right:none; z-index:7
+  }
+  .side-tools :is(.brand,.nav-title,.nav-bottom), .results-head, .search-icon { display:none }
+  .side-tools :is(.tool-btn,#homeBtn) {
+    width:100%; height:100%; flex-direction:column; gap:4px;
+    font-size:11px; padding:0; border-radius:14px
+  }
+  .side-tools [data-short]::after { content:attr(data-short) }
+  .tool-badge { top:2px; right:max(2px,calc(50% - 28px)); pointer-events:none }
+  .topbar { padding:14px 10px 12px 16px; gap:3px }
+  .search { padding:4px 4px 4px 12px; gap:4px }
+  .search input { font-size:16px }
+  .search button { font-size:13px; padding:0 12px }
+  .header-btn { width:40px; justify-content:center; padding:0 }
+  #appearancePanel { right:-42px; width:min(330px,100vw - 28px) }
+  .sourcebar { margin:0; padding:0 0 13px 16px; align-items:center; gap:8px }
+  .chips { flex-wrap:nowrap; overflow:auto; scrollbar-width:none; gap:8px; padding:0 16px 0 0 }
+  .chip, #allSourcesBtn { flex:none; font-size:12px; padding:8px 12px; border-radius:18px }
+  .results-wrap { padding:10px 10px 18px; scrollbar-gutter:auto }
+  .results-bar { padding:4px 6px 12px; gap:10px }
+  .results-title { overflow:hidden }
+  .results-actions { gap:8px }
+  .pill-btn { min-height:36px; padding-inline:12px }
+  .row { grid-template-columns:40px minmax(0,1fr) 86px; gap:10px; padding-inline:6px; cursor:pointer }
+  .r-cover { width:40px; height:40px }
+  .r-act, .lib-item .lib-act { gap:2px; opacity:1 }
+  .r-act :is(.a-play,.a-next,.a-dl), .lib-item :is(.lib-play,.lib-save,.lib-del),
+  #libRefreshBtn, #libRevealBtn, .lib-location, #plRenameBtn, #plDeleteBtn { display:none }
+  html .compact-only { display:inline-grid; place-items:center }
+  html .track-more, .r-act .a-add, .lib-item .lib-add {
+    border-radius:13px; width:42px; height:42px; background:transparent; color:var(--muted)
+  }
+  .lib-item .lib-add, .r-act .a-add { color:var(--amber) }
+  .lib-item .lib-add svg, .r-act .a-add svg { width:20px; height:20px }
+  .lib-item .q-row1 { display:contents }
+  .lib-item .q-main { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px; row-gap:3px; align-items:center }
+  .lib-item .lib-act { grid-column:2; grid-row:1/3 }
+  .lib-item .q-sub { grid-column:1; grid-row:2 }
+  .q-name { font-size:15px }
+  .q-sub { font-size:12.5px }
+  .q-item { padding-inline:6px; gap:6px }
+  .lib-item .q-idx, .pl-item .q-idx, .pl-item-play { display:none }
+  .pl-item .lib-btn, .pl-row-play, .q-remove { width:38px; height:38px }
+  .side-drawer, .lyrics-panel { bottom:var(--foot); width:100%; max-width:none }
+  html.glass-on :is(.side-drawer,.lyrics-panel) { bottom:calc(var(--foot) + var(--float-gap)) }
+  .side-head { padding:12px 14px 10px 20px }
+  .side-tabs .side-tab { display:none }
+  .side-tabs .side-tab.active {
+    display:flex; background:none; padding:0; font-size:21px; font-weight:650;
+    gap:10px; border:none; box-shadow:none
+  }
+  .side-tab.active em { font-size:12px; border-radius:9px; padding:2px 7px }
+  #drawerClose, .modal-x { width:38px; height:38px; flex-shrink:0 }
+  .side-pane { padding:0 12px 18px }
+  .pane-actions { padding:0 4px 6px; gap:8px }
+  .pane-actions .mini-btn, .pl-detail-head .mini-btn { padding:8px 12px; min-height:38px; font-size:13px; white-space:nowrap }
+  :is(#libMoreBtn,#plMoreBtn) { margin-left:auto }
+  .pl-detail-name { font-size:17px }
+  .pl-pick-row { min-height:50px }
+  .pl-pick-name { font-size:15px }
+  .pl-pick-count { font-family:var(--font-b); font-size:12px }
+  .pl-picker-track, #actionMessage { max-height:6.6em; overflow:auto }
+  #mobileMenu, #plPicker { margin:auto auto 12px; border-radius:22px; max-width:calc(100vw - 20px); width:100% }
+  #mobileMenu { padding-bottom:env(safe-area-inset-bottom) }
+  .settings-body, .cookie-scroll { padding-inline:12px }
+  .set-sec { padding:12px }
+  .set-sec h3 small { display:block; margin:4px 0 0; line-height:1.5 }
+  .set-sources { grid-template-columns:repeat(auto-fill,minmax(126px,1fr)) }
+  .set-row { flex-wrap:wrap; gap:6px }
+  .player { padding:7px 18px; grid-template-columns:minmax(0,1fr); grid-template-rows:42px 1fr }
+  .np-center { gap:5px }
+  .np-meta { gap:10px }
+  .t-btn, .t-btn.play { width:42px; height:42px }
+  .t-btn.mode { left:auto; right:0 }
+  .seek-track::before { content:""; position:absolute; inset:-9px 0 }
+  html body .toast, html.desktop .toast { bottom:calc(var(--foot) + 15px); width:max-content; overflow-wrap:anywhere }
+  .placeholder { padding:24px 8px }
+  .placeholder h2 { font-size:22px }
+  .placeholder p { font-size:13px }
+  .record-art { width:clamp(118px,23vh,178px); margin-bottom:22px }
+  #actionDialog { max-width:calc(100% - 28px) }
+}
+@media (max-width:360px) {
+  .pane-actions { gap:6px }
+  .pane-actions .mini-btn { font-size:12px; padding-inline:9px }
+  .lib-item .lib-act { gap:0 }
+  .side-tools :is(.tool-btn,#homeBtn) { font-size:10.5px }
+  .pl-pick-count { font-size:11px }
+}

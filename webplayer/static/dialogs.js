@@ -17,6 +17,29 @@ function bindDialogCancel(dialog, cancel) {
   dialog.addEventListener('cancel', e => { e.preventDefault(); cancel(); });
 }
 
+// Keep secondary actions within thumb reach without hiding the primary + button.
+const showMobileMenu = (() => {
+  const menu = $('#mobileMenu'), list = $('#mobileMenuActions');
+  const close = () => { menu.close(); list.replaceChildren(); };
+  bindDialogCancel(menu, close);
+  $('#mobileMenuClose').onclick = close;
+  return (title, subtitle, actions) => {
+    $('#mobileMenuTitle').textContent = title;
+    $('#mobileMenuSub').textContent = subtitle;
+    $('#mobileMenuSub').hidden = !subtitle;
+    list.replaceChildren(...actions.map(({label, run, href, danger}) => {
+      const el = document.createElement(href ? 'a' : 'button');
+      el.textContent = label;
+      if (danger) el.className = 'danger';
+      if (href) { el.href = href; el.download = ''; }
+      else el.type = 'button';
+      el.onclick = () => { close(); run?.(); };
+      return el;
+    }));
+    menu.showModal();
+  };
+})();
+
 const askAction = (() => {
   const dialog = $('#actionDialog'), form = $('#actionForm');
   const input = $('#actionInput'), submit = $('#actionSubmit');

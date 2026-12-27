@@ -19,7 +19,7 @@ source_index.py sources_config.py updater.py native/restore_sdk.py
 ASSETS = """
 index.html app.js cookies.js desktop.js dialogs.js events.js panels.js parts.js player.js playlists.js
 results.js settings.js tasks.js theme-boot.js theme.js contrast.css cookies.css desktop.css
-panels.css parts.css settings.css style.css themes.css
+mobile.css panels.css parts.css settings.css style.css themes.css
 """.split()
 ASSETS += ["soundtrack" + suffix + ext
            for suffix in ("", "-noir", "-ivory", "-ocean", "-forest", "-sunset")
