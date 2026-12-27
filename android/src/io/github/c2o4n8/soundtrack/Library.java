@@ -29,22 +29,32 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Linked documents only. No storage-wide permission and no copying the user's music. */
+/** Linked documents, the user's offline copies and stable IDs of online entries. */
 public final class Library extends Application {
     static final class Track {
         final String id, title, artist, grant;
         final long duration;
+        final Online.Origin remote;
+        String offline = "";
 
         Track(String id, String title, String artist, long duration, String grant) {
+            this(id,title,artist,duration,grant,null);
+        }
+
+        Track(String id, String title, String artist, long duration, String grant, Online.Origin remote) {
             this.id = id;
             this.title = title;
             this.artist = artist;
             this.duration = duration;
             this.grant = grant;
+            this.remote = remote;
         }
 
+        boolean local() { return remote==null || !offline.isEmpty(); }
+
         String subtitle() {
-            return artist + (duration > 0 ? "   ·   " + time(duration) : "");
+            String tag=remote==null?"":(local()?"已下载":remote.label())+"  ·  ";
+            return tag + artist + (duration > 0 ? "  ·  " + time(duration) : "");
         }
     }
 
@@ -62,24 +72,37 @@ public final class Library extends Application {
     final LinkedHashMap<String, Track> tracks = new LinkedHashMap<>();
     final ArrayList<Playlist> lists = new ArrayList<>();
     final ArrayList<Playlist> folders = new ArrayList<>();
+    final ArrayList<String> recent = new ArrayList<>();
+    final Downloads downloads = new Downloads(this);
+    final ExecutorService resolve = Executors.newFixedThreadPool(2);
     final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     SharedPreferences prefs;
+    Search search;
     Runnable listener;
     boolean importing;
 
     @Override public void onCreate() {
         super.onCreate();
+        downloads.cleanPartial();
         prefs = getSharedPreferences("player", MODE_PRIVATE);
+        search=new Search(this);
         try {
             JSONObject root = new JSONObject(prefs.getString("library", "{}"));
             JSONArray files = root.optJSONArray("tracks");
             for (int i = 0; files != null && i < files.length(); i++) {
                 JSONObject obj = files.getJSONObject(i);
                 String id = obj.getString("uri");
-                tracks.put(id, new Track(id, obj.getString("title"), obj.getString("artist"),
-                        obj.optLong("duration"), obj.optString("grant", id)));
+                Online.Origin remote=obj.has("origin") ? new Online.Origin(obj.getJSONObject("origin")) : null;
+                Track t=new Track(id, obj.getString("title"), obj.getString("artist"),
+                        obj.optLong("duration"), obj.optString("grant", id),remote);
+                String file=obj.optString("offline");
+                if (remote!=null && file.matches("[a-f0-9-]{36}[.][a-z0-9]{2,5}") && getFileStreamPath(file).isFile()) t.offline=file;
+                tracks.put(id,t);
             }
+            JSONArray history=root.optJSONArray("recent");
+            for (int i=0;history!=null && i<history.length();i++)
+                if (tracks.containsKey(history.optString(i))) recent.add(history.optString(i));
             JSONArray all = root.optJSONArray("lists");
             for (int i = 0; all != null && i < all.length(); i++) {
                 JSONObject obj = all.getJSONObject(i);
@@ -99,9 +122,14 @@ public final class Library extends Application {
     void save() {
         try {
             JSONArray files = new JSONArray(), all = new JSONArray();
+            Set<String> saved = new HashSet<>(recent);
+            for (Playlist list:lists) saved.addAll(list.ids);
             for (Track t : tracks.values()) {
-                files.put(new JSONObject().put("uri", t.id).put("title", t.title)
-                        .put("artist", t.artist).put("duration", t.duration).put("grant", t.grant));
+                if (!t.local() && !saved.contains(t.id)) continue;
+                JSONObject file=new JSONObject().put("uri", t.id).put("title", t.title)
+                        .put("artist", t.artist).put("duration", t.duration).put("grant", t.grant);
+                if (t.remote!=null) file.put("origin",t.remote.json()).put("offline",t.offline);
+                files.put(file);
             }
             ArrayList<Playlist> groups = new ArrayList<>(lists);
             groups.addAll(folders);
@@ -110,7 +138,7 @@ public final class Library extends Application {
                         .put("folder", folders.contains(list))
                         .put("ids", new JSONArray(list.ids)));
             }
-            prefs.edit().putString("library", new JSONObject().put("tracks", files)
+            prefs.edit().putString("library", new JSONObject().put("tracks", files).put("recent",new JSONArray(recent))
                     .put("lists", all).toString()).apply();
         } catch (JSONException e) {
             toast("保存曲库失败");
@@ -120,6 +148,28 @@ public final class Library extends Application {
 
     void changed() {
         if (listener != null) listener.run();
+    }
+
+    int localCount() {
+        int n=0;
+        for (Track t:tracks.values()) if (t.local()) n++;
+        return n;
+    }
+
+    void played(String id) {
+        recent.remove(id);
+        recent.add(0,id);
+        if (recent.size()>30) recent.remove(recent.size()-1);
+        save();
+    }
+
+    void trimOnline(List<String> queue) {
+        Set<String> used=new HashSet<>(recent);
+        used.addAll(queue);
+        used.addAll(downloads.jobs.keySet());
+        used.addAll(downloads.failures.keySet());
+        for (Playlist list:lists) used.addAll(list.ids);
+        tracks.values().removeIf(t -> !t.local() && !used.contains(t.id));
     }
 
     Playlist find(String id) {
@@ -136,11 +186,12 @@ public final class Library extends Application {
     }
 
     void forget(Track t) {
+        recent.remove(t.id);
         tracks.remove(t.id);
         for (Playlist list : lists) list.ids.remove(t.id);
         for (Playlist f : folders) f.ids.remove(t.id);
         save();
-        if (!importing) releaseUnused(t.grant);
+        if (!importing && t.remote==null) releaseUnused(t.grant);
     }
 
     private void releaseUnused(String grant) {
@@ -165,7 +216,7 @@ public final class Library extends Application {
         importing = true;
         changed();
         Set<String> existing = new HashSet<>();
-        for (Track t : tracks.values()) existing.add(documentKey(Uri.parse(t.id)));
+        for (Track t : tracks.values()) if (t.remote==null) existing.add(documentKey(Uri.parse(t.id)));
         worker.execute(() -> {
             ArrayList<Track> imported = new ArrayList<>();
             ArrayList<String> grants = new ArrayList<>();

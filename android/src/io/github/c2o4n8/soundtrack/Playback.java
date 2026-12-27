@@ -25,6 +25,7 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 
 import java.io.IOException;
+import java.io.FileInputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -48,6 +49,10 @@ public final class Playback extends Service {
     private AudioFocusRequest focus;
     private boolean prepared, resumeOnFocus, focused, foreground;
     private int failures;
+    private java.util.concurrent.Future<?> resolving;
+    private AudioStream input;
+    private boolean selectedOnline;
+    String failedId, failureMessage;
     String current;
     boolean playing, loading;
     int mode;
@@ -121,7 +126,7 @@ public final class Playback extends Service {
             start = queue.get(random.nextInt(queue.size()));
         } else if (mode == SHUFFLE && source != queue) setMode(LOOP);
         failures = 0;
-        open(start, false);
+        open(start, false, true);
     }
 
     void setMode(int value) {
@@ -137,6 +142,12 @@ public final class Playback extends Service {
         queue.add(id);
         changed();
         lib.toast("已添加到播放队列");
+    }
+
+    void playOne(String id) {
+        if (!queue.contains(id)) queue.add(id);
+        failures=0;
+        open(id,true,true);
     }
 
     void insertNext(String id) {
@@ -166,6 +177,10 @@ public final class Playback extends Service {
     }
 
     private void open(String id, boolean record) {
+        open(id,record,false);
+    }
+
+    private void open(String id, boolean record, boolean selected) {
         Library.Track track = lib.tracks.get(id);
         if (track == null) { stop(); return; }
         if (record && current != null && !id.equals(current)) {
@@ -173,6 +188,8 @@ public final class Playback extends Service {
             if (history.size() > 200) history.remove(0);
         }
         releasePlayer();
+        selectedOnline=selected && !track.local();
+        failedId=failureMessage=null;
         current = id;
         loading = true;
         resumeOnFocus = false;
@@ -195,14 +212,38 @@ public final class Playback extends Service {
         mp.setOnPreparedListener(p -> {
             if (p != player) return;
             prepared = true;
+            selectedOnline=false;
             failures = 0;
+            lib.played(track.id);
             boolean shouldStart = loading;
             loading = false;
             if (shouldStart) resume();
             else notifyState();
         });
+        if (!track.local()) {
+            resolving=lib.resolve.submit(() -> {
+                try {
+                    Online.Stream stream=Online.resolve(track.remote);
+                    if (Thread.currentThread().isInterrupted()) return;
+                    AudioStream source=new AudioStream(stream);
+                    lib.main.post(() -> {
+                        if (mp!=player) { source.close(); return; }
+                        input=source;
+                        try {
+                            mp.setDataSource(source);
+                            mp.prepareAsync();
+                        } catch (RuntimeException error) { failed(mp); }
+                    });
+                } catch (Exception e) {
+                    lib.main.post(() -> failed(mp,track.remote.source.name+" · "+Online.problem(e)));
+                }
+            });
+            return;
+        }
         try {
-            mp.setDataSource(this, Uri.parse(track.id));
+            if (!track.offline.isEmpty()) {
+                try (FileInputStream fp=openFileInput(track.offline)) { mp.setDataSource(fp.getFD()); }
+            } else mp.setDataSource(this, Uri.parse(track.id));
             mp.prepareAsync();
         } catch (IOException | RuntimeException e) {
             failed(mp);
@@ -210,15 +251,23 @@ public final class Playback extends Service {
     }
 
     private void failed(MediaPlayer mp) {
+        Library.Track t=track();
+        String reason=input!=null && input.error!=null ? input.error : "暂时无法播放，请换一个音源";
+        failed(mp,t!=null && !t.local()?t.remote.source.name+" · "+reason:"文件不可用或格式不支持，请重新导入");
+    }
+
+    private void failed(MediaPlayer mp,String reason) {
         if (mp != player) return;
-        boolean skip = playing || loading;
+        boolean skip = !selectedOnline && (playing || loading);
+        failedId=current;
+        failureMessage=reason;
         releasePlayer();
-        lib.toast("文件不可用或格式不支持，请重新导入");
+        lib.toast(reason);
         if (!skip || ++failures >= Math.min(3, queue.size()) || mode == REPEAT) { stop(); return; }
         // No recursion if a queue contains only unavailable files.
-        String failedId = current;
+        String unavailable = current;
         lib.main.post(() -> {
-            if (failedId.equals(current) && player == null) next(false);
+            if (unavailable.equals(current) && player == null) next(false);
         });
     }
 
@@ -353,6 +402,8 @@ public final class Playback extends Service {
     private void changed() { if (listener != null) listener.run(); }
 
     private void releasePlayer() {
+        if (resolving!=null) { resolving.cancel(true); resolving=null; }
+        if (input!=null) { input.close(); input=null; }
         if (player != null) { player.release(); player = null; }
         prepared = playing = loading = false;
     }

@@ -22,6 +22,7 @@ final class NowPlaying {
     private final Sheets sheets;
     private final TextView song, artist;
     private final ImageButton toggle;
+    private final ImageView badge;
     private Playback player;
     private Expanded expanded;
 
@@ -34,7 +35,7 @@ final class NowPlaying {
         bar.setMinimumHeight(s.dp(70));
         s.action(bar,s.round(s.raised,0),0,this::expand);
         bar.setPadding(s.dp(18),s.dp(8),s.dp(8),s.dp(8));
-        ImageView badge = s.image(R.drawable.wave,s.onAccent);
+        badge = s.image(R.drawable.wave,s.onAccent);
         badge.setBackground(s.gradient(14));
         badge.setPadding(s.dp(10),s.dp(10),s.dp(10),s.dp(10));
         bar.addView(badge,s.dp(42),s.dp(42));
@@ -62,7 +63,8 @@ final class NowPlaying {
         }
         bar.setVisibility(View.VISIBLE);
         song.setText(track.title);
-        artist.setText(player.loading ? "正在加载…" : track.artist);
+        Artwork.bind(badge,track,s,12);
+        artist.setText(player.loading ? (track.local()?"正在加载…":"正在解析 · "+track.remote.source.name) : track.artist);
         bar.setContentDescription("展开播放器，" + track.title);
         updateToggle(toggle);
         if (expanded != null) expanded.refresh();
@@ -104,6 +106,7 @@ final class NowPlaying {
         final TextView title = s.label("",21,s.text,true);
         final TextView subtitle = s.line("",14,s.muted,false);
         final TextView time = s.line("0:00",12,s.muted,false);
+        final ImageView cover = s.image(R.drawable.ic_music,s.accent);
         final TextView total = s.line("0:00",12,s.muted,false);
         final SeekBar seek = new SeekBar(host);
         final ImageButton play = s.icon(R.drawable.ic_play,"播放",s.onAccent,() -> { if (player != null) player.toggle(); });
@@ -114,7 +117,10 @@ final class NowPlaying {
             LinearLayout content = sheet.content;
             content.setGravity(Gravity.CENTER_HORIZONTAL);
             int height = host.getResources().getConfiguration().screenHeightDp;
-            if (height >= 580) content.addView(s.record(),s.dp(220),s.dp(Math.min(200,height/4)));
+            if (height >= 540) {
+                int size=s.dp(Math.min(242,Math.min(height/3,host.getResources().getConfiguration().screenWidthDp-100)));
+                content.addView(cover,size,size);
+            }
             title.setMaxLines(2);
             title.setGravity(Gravity.CENTER);
             title.setPadding(s.dp(8),s.dp(16),s.dp(8),s.dp(8));
@@ -156,6 +162,15 @@ final class NowPlaying {
                     () -> { if (player != null) sheets.addToList(player.track()); }),
                     new LinearLayout.LayoutParams(0,s.dp(48),1));
             content.addView(row,MATCH_PARENT,WRAP_CONTENT);
+            LinearLayout links=s.box(false);
+            links.addView(s.button("播放队列",false,() -> { sheet.dialog.dismiss(); host.go(MainActivity.QUEUE,null); }),
+                    new LinearLayout.LayoutParams(0,s.dp(46),1));
+            links.addView(new View(host),s.dp(12),1);
+            links.addView(s.button("更多操作",false,() -> {
+                if (player==null) return;
+                Library.Track now=player.track(); sheet.dialog.dismiss(); host.options(now);
+            }),new LinearLayout.LayoutParams(0,s.dp(46),1));
+            content.addView(links,MATCH_PARENT,WRAP_CONTENT);
             sheet.dialog.setOnDismissListener(d -> {
                 sheets.closed(sheet.dialog);
                 seek.removeCallbacks(this);
@@ -166,7 +181,8 @@ final class NowPlaying {
         void refresh() {
             Library.Track track = player.track();
             title.setText(track.title);
-            subtitle.setText(track.artist);
+            Artwork.bind(cover,track,s,24);
+            subtitle.setText(track.remote==null ? track.artist : track.remote.label()+"  ·  "+track.artist);
             updateToggle(play);
             mode.setImageResource(MODE_ICONS[player.mode]);
             mode.setContentDescription("播放模式，" + Playback.MODES[player.mode]);

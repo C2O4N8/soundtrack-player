@@ -41,7 +41,7 @@ final class AppUpdates {
     }
 
     void settings() {
-        Sheets.Sheet sheet=sheets.new Sheet("声轨 v0.2.0",true);
+        Sheets.Sheet sheet=sheets.new Sheet("声轨 v0.3.0",true);
         sheet.note("通过 GitHub Releases 获取新版 APK。安装需系统确认。桌面端的 musicdl 解析组件单独更新。");
         option(sheet,"启动时自动检查并下载新版","auto",true);
         option(sheet,"使用 gh-proxy.com 加速下载","proxy",false);
