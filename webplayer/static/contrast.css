@@ -1,0 +1,14 @@
+/* Keep accent text distinct from labels on filled controls. */
+html :is(.search button,.pill-btn.primary,.t-btn.play,.side-tab.active em,.mini-btn.accent,
+  .lib-btn.lib-play:hover,.r-act .a-play:hover,.r-act .a-add:hover,.r-act .a-next:hover,
+  .parts-layout-btn.active,.p-btn.p-play:hover,.p-btn.p-add:hover,.p-btn.p-next:hover){color:var(--on-accent)}
+html[data-theme="ivory"] :is(.r-size.rs-error,.parts-status.error,.part-size.rs-error,
+ .dl-item.error .dl-stat .s,.dep-row.missing .dep-state,.cookie-actions .ck-clear,.pill-btn.danger){color:#ae2041}
+html[data-theme="ivory"] :is(.seek-track,.vol-track){background:#bec5d7}
+html[data-theme="ivory"] .modal-mask{background:#17234452}
+html[data-theme="ivory"] .modal-card{box-shadow:0 18px 56px #232d5533}
+html[data-theme="ivory"] .record-art svg{color:#86899e}
+html[data-theme="ivory"] .r-cover .eq{background:#ffffffcc}
+@media(forced-colors:active){
+  [aria-pressed=true],#glassToggle[aria-checked=true]{outline:2px solid Highlight}
+}

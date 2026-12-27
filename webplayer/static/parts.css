@@ -1,0 +1,65 @@
+/* ---------- B站分P 下拉展开面板 ---------- */
+.parts-toggle{width:20px;height:20px;border-radius:6px;background:var(--ink-3);color:var(--muted);font-size:11px;display:grid;place-items:center;flex-shrink:0;transition:transform .15s,color .15s,background .15s;line-height:1;padding:0}
+.parts-toggle:hover{color:var(--text);background:var(--ink-4)}
+.row.parts-open .parts-toggle{transform:rotate(180deg);color:var(--amber);background:rgba(255,180,107,.12)}
+.parts-row{list-style:none;margin:0;padding:0;animation:reveal .25s ease both}
+.parts-panel{margin:0 0 8px 66px;padding:10px 12px 12px;border-radius:12px;background:var(--ink-2);border:1px solid var(--line)}
+.parts-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.parts-title{font-family:var(--font-m);font-size:11px;color:var(--muted);letter-spacing:.3px}
+.parts-layout{display:flex;gap:4px;flex-shrink:0}
+.parts-layout-btn{padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--ink-3);color:var(--muted);font-size:11px;transition:all .15s;white-space:nowrap}
+.parts-layout-btn:hover{color:var(--text);background:var(--ink-4)}
+.parts-layout-btn.active{color:#1a1020;background:var(--grad);border-color:transparent;font-weight:600}
+.parts-status{padding:10px 4px 4px;font-size:12.5px;color:var(--muted)}
+.parts-status.error{color:#ff8a96}
+.parts-mini{padding:4px 10px;border-radius:7px;background:var(--ink-3);border:1px solid var(--line);color:var(--muted);font-size:11px}
+.parts-mini:hover{color:var(--text);background:var(--ink-4)}
+.part-more{display:grid;place-items:center;border:1px dashed var(--line-2);border-radius:10px;background:transparent;color:var(--muted);font:500 12px var(--font-b);padding:8px 14px;transition:all .15s;white-space:nowrap}
+.part-more:hover{color:var(--text);border-color:var(--coral);background:var(--ink-3)}
+.parts-items.layout-h .part-more{flex:0 0 auto;align-self:stretch;min-width:150px;scroll-snap-align:end}
+.parts-items.layout-grid .part-more{grid-column:1/-1}
+.parts-items.layout-v .part-more{flex:0 0 36px;height:36px;padding:4px 12px}
+.parts-items{gap:8px}
+.parts-items.layout-h{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:8px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;cursor:grab}
+.parts-items.layout-h.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.parts-items.layout-h.dragging .part-card{pointer-events:none}
+.parts-items.layout-h::-webkit-scrollbar{height:8px}
+.parts-items.layout-h::-webkit-scrollbar-track{background:transparent}
+.parts-items.layout-h::-webkit-scrollbar-thumb{background:var(--ink-4);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+.parts-items.layout-h:hover::-webkit-scrollbar-thumb{background:var(--line-2);background-clip:content-box}
+.parts-items.layout-h .part-card{flex:0 0 220px;scroll-snap-align:start;min-height:98px}
+.parts-items.layout-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));max-height:248px;overflow-y:auto;padding-right:4px}
+.parts-items.layout-v{display:flex;flex-direction:column;gap:2px;max-height:210px;overflow-y:auto;padding-right:4px}
+.part-card{display:flex;flex-direction:column;gap:6px;padding:9px 10px;border-radius:10px;background:var(--ink-3);border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s;min-width:0}
+.part-card:hover{background:var(--ink-4);border-color:var(--line-2)}
+.part-card.playing{background:linear-gradient(90deg,rgba(255,107,157,.14),rgba(255,180,107,.05));border-color:rgba(255,107,157,.4)}
+.part-top{display:flex;align-items:center;gap:6px;font-family:var(--font-m);font-size:10px;color:var(--muted);min-width:0}
+.part-no{color:var(--coral);font-weight:700;flex-shrink:0}
+.part-size{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.part-size.rs-pending{color:var(--muted-2)}
+.part-size.rs-resolving{color:var(--amber)}
+.part-size.rs-error{color:#ff8a96}
+.part-size.lossless{color:var(--mint)}
+.part-dur{flex-shrink:0;color:var(--muted)}
+.part-title{font-size:13px;font-weight:500;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.part-act{display:flex;gap:4px;margin-top:auto;opacity:0;transition:opacity .15s}
+.part-card:hover .part-act,.part-card:focus-within .part-act,.part-card.playing .part-act{opacity:1}
+.p-btn{width:26px;height:26px;border-radius:7px;background:var(--ink-2);color:var(--muted);display:grid;place-items:center;transition:all .14s}
+.p-btn:hover{color:var(--text);background:var(--ink-4)}
+.p-btn.p-play:hover,.p-btn.p-add:hover,.p-btn.p-next:hover{background:var(--grad);color:#1a1020}
+.p-btn.p-dl.busy{pointer-events:none;color:var(--amber)}
+.p-btn.p-dl.busy svg{animation:spin .8s linear infinite}
+/* 竖排：一行一个分P，总高度约 4 个条目（≈3.5 个搜索结果行高） */
+.parts-items.layout-v .part-card{flex:0 0 44px;flex-direction:row;align-items:center;gap:8px;height:44px;padding:5px 9px}
+.parts-items.layout-v .part-top{flex:0 0 auto;gap:5px}
+.parts-items.layout-v .part-size{display:none}
+.parts-items.layout-v .part-title{flex:1;min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;-webkit-line-clamp:unset}
+.parts-items.layout-v .part-act{margin:0;flex-shrink:0}
+.parts-items.layout-v .p-btn{width:24px;height:24px}
+@media (hover:none){
+  .part-act{opacity:.82}
+}
+@media (max-width:880px){
+  .parts-panel{margin-left:8px}
+  .parts-items.layout-h .part-card{flex-basis:190px}
+}

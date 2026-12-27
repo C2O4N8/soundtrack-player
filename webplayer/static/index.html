@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>声轨 · Soundtrack</title>
+<meta name="theme-color" content="#151126">
+<link rel="icon" type="image/svg+xml">
+<script src="/static/theme-boot.js?v=20261227glass6"></script>
+<link rel="stylesheet" href="/static/style.css?v=20261227glass6">
+<link rel="stylesheet" href="/static/panels.css?v=20261227glass6">
+<link rel="stylesheet" href="/static/settings.css?v=20261227glass6">
+<link rel="stylesheet" href="/static/parts.css?v=20261227glass6">
+<link rel="stylesheet" href="/static/themes.css?v=20261227glass6">
+<link rel="stylesheet" href="/static/cookies.css?v=20261227glass6">
+<link rel="stylesheet" href="/static/desktop.css?v=20261227glass6">
+<link rel="stylesheet" href="/static/contrast.css?v=20261227glass6">
+</head>
+<body>
+<header class="topbar">
+  <form class="search" id="searchForm" autocomplete="off">
+    <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="searchInput" aria-label="搜索歌曲或艺人" type="text" placeholder="搜索歌曲、艺人…" spellcheck="false" autocomplete="off" autocapitalize="off" name="q-no-history">
+    <kbd>/</kbd>
+    <button type="submit" id="searchBtn">搜索</button>
+  </form>
+  <div class="appearance">
+    <button type="button" class="header-btn" id="appearanceBtn" aria-label="外观" aria-expanded="false" aria-controls="appearancePanel"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 2.5 2.5 0 0 0 2.3-3.4c-.6-1.7.3-2.6 1.8-2.6H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><path stroke-width="3" d="M7.5 11h.01M11 7.5h.01M16 9h.01"/></svg><span>外观</span></button>
+    <section id="appearancePanel" aria-label="外观" hidden>
+      <h3>配色</h3>
+      <div id="themeSelect" role="group" aria-label="界面配色"></div>
+      <button type="button" id="glassToggle" role="switch" aria-checked="false">磨砂玻璃<i></i></button>
+    </section>
+  </div>
+  <button type="button" id="searchSettingsBtn" class="header-btn" title="设置" aria-label="设置"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span>设置</span></button>
+</header>
+
+<div class="sourcebar">
+  <button type="button" id="allSourcesBtn" title="选中全部已启用的音乐源">全部音源</button>
+  <div class="chips" id="chips"></div>
+  <span class="sourcebar-hint" id="searchStatus" role="status"></span>
+</div>
+
+<main class="results-wrap">
+  <div class="results-bar" id="resultsBar" hidden>
+    <div class="results-title">
+      <span class="dot-live busy" id="resultsDot"></span>
+      <strong id="resultsSummary">共 0 首</strong>
+      <span class="results-key" id="resultsKeyword"></span>
+    </div>
+    <div class="results-actions">
+      <button type="button" class="pill-btn danger" id="stopSearchBtn" hidden title="停止本次搜索，保留已经找到的结果">停止搜索</button>
+      <button type="button" class="pill-btn primary" id="playAllBtn" title="把当前搜索结果加入队列并从第一首开始播放"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2v12l10-6z"/></svg>播放全部</button>
+      <button type="button" class="pill-btn" id="shuffleAllBtn" title="打乱当前搜索结果并切换到随机播放"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3m0 13v5h-5m-2-7 7 7M4 4l5 5"/></svg>随机播放</button>
+    </div>
+  </div>
+  <div class="results-head" id="resultsHead" hidden>
+    <span class="col col-cover"></span>
+    <span class="col col-title">曲目</span>
+    <span class="col col-album">专辑</span>
+    <span class="col col-dur">时长</span>
+    <span class="col col-size">大小</span>
+    <span class="col col-src">来源</span>
+    <span class="col col-act"></span>
+  </div>
+  <ul class="results" id="results"></ul>
+
+  <div class="placeholder" id="placeholder">
+    <div class="record-art" aria-hidden="true">
+      <div class="record"><div class="label"></div></div>
+      <svg viewBox="0 0 200 160"><path d="M167 29v53l-27 31" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+        <circle cx="167" cy="28" r="10" fill="currentColor"/><circle cx="167" cy="28" r="4" fill="var(--ink-2)"/>
+        <path d="M146 106l-11 13" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2>今天想听什么？</h2>
+    <p>搜索歌名或艺人，或从左侧打开你的播放列表。</p>
+  </div>
+</main>
+
+<!-- Lyrics panel -->
+<aside class="lyrics-panel" id="lyricsPanel">
+  <div class="lyrics-head">
+    <span>歌词</span>
+    <button id="lyricsClose" aria-label="关闭歌词">✕</button>
+  </div>
+  <div class="lyrics-scroll" id="lyricsScroll"></div>
+</aside>
+
+<!-- Side drawer: queue / downloaded library / download tasks -->
+<aside class="side-drawer" id="sideDrawer">
+  <div class="side-head">
+    <div class="side-tabs" id="sideTabs" role="tablist">
+      <button type="button" class="side-tab active" data-tab="queue" role="tab">播放队列 <em id="queueCount">0</em></button>
+      <button type="button" class="side-tab" data-tab="playlists" role="tab">播放列表 <em id="playlistTabCount">0</em></button>
+      <button type="button" class="side-tab" data-tab="library" role="tab">已下载 <em id="libCount">0</em></button>
+      <button type="button" class="side-tab" data-tab="tasks" role="tab">下载任务 <em id="taskCount">0</em></button>
+    </div>
+    <button id="drawerClose" aria-label="关闭面板">✕</button>
+  </div>
+
+  <section class="side-pane" data-pane="queue">
+    <div class="pane-actions">
+      <button type="button" class="mini-btn" id="queueShuffleBtn" title="把队列顺序随机打乱">随机打乱</button>
+      <button type="button" class="mini-btn" id="queueClearBtn" title="清空队列（正在播放的一首保留）">清空队列</button>
+    </div>
+    <ul class="q-list" id="queueList"></ul>
+    <div class="side-empty" id="queueEmpty">队列还是空的。<br>搜索歌曲后点「播放全部」或任意一首的 ▶。</div>
+  </section>
+
+  <section class="side-pane" data-pane="playlists" hidden>
+    <div id="plListView">
+      <div class="pane-actions">
+        <button type="button" class="mini-btn accent" id="plNewBtn">＋ 新建播放列表</button>
+      </div>
+      <ul class="pl-list" id="plList"></ul>
+      <div class="side-empty" id="plEmpty">还没有播放列表。<br>点「新建播放列表」，或在搜索结果里点 ＋ 加入。</div>
+    </div>
+    <div id="plDetailView" hidden>
+      <div class="pl-detail-head">
+        <button type="button" class="mini-btn" id="plBackBtn">← 返回</button>
+        <span class="pl-detail-name" id="plDetailName"></span>
+      </div>
+      <div class="pane-actions">
+        <button type="button" class="mini-btn accent" id="plPlayAllBtn"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2v12l10-6z"/></svg>播放全部</button>
+        <button type="button" class="mini-btn" id="plShuffleBtn">随机播放</button>
+        <button type="button" class="mini-btn" id="plRenameBtn">重命名</button>
+        <button type="button" class="mini-btn" id="plDeleteBtn">删除列表</button>
+      </div>
+      <ul class="q-list" id="plItemList"></ul>
+      <div class="side-empty" id="plItemEmpty">这个播放列表还是空的。<br>在搜索结果里点「加入播放列表」即可添加。</div>
+    </div>
+  </section>
+
+  <section class="side-pane" data-pane="library" hidden>
+    <div class="pane-actions">
+      <button type="button" class="mini-btn accent" id="libPlayAllBtn"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2v12l10-6z"/></svg>播放全部</button>
+      <button type="button" class="mini-btn" id="libShuffleBtn">随机播放</button>
+      <button type="button" class="mini-btn" id="libRefreshBtn">刷新</button>
+      <button type="button" class="mini-btn" id="libRevealBtn">打开文件夹</button>
+    </div>
+    <div class="lib-location"><div class="lib-dir" id="libDir"></div><button type="button" class="mini-btn" id="libChangeDir">更改位置</button></div>
+    <ul class="q-list lib-list" id="libList"></ul>
+    <div class="side-empty" id="libEmpty">还没有下载的歌曲。<br>在搜索结果里点 ⭳ 下载，完成后会出现在这里。</div>
+  </section>
+
+  <section class="side-pane" data-pane="tasks" hidden>
+    <div class="pane-actions">
+      <button type="button" class="mini-btn" id="tasksClearBtn">清除已完成</button>
+    </div>
+    <ul class="dl-list" id="dlList"></ul>
+    <div class="side-empty" id="tasksEmpty">暂无下载任务</div>
+  </section>
+</aside>
+
+<nav class="side-tools" id="sideTools" aria-label="音乐导航">
+  <div class="brand"><span id="brandMark" aria-hidden="true"></span>
+    <div class="brand-text"><h1>声轨</h1><p>Soundtrack</p></div>
+  </div>
+  <button type="button" id="homeBtn" class="nav-item" title="搜索音乐"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索音乐</span></button>
+  <p class="nav-title">我的音乐</p>
+  <button type="button" class="tool-btn" id="openQueue" data-open="queue" title="播放队列">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M4 12h12M4 18h8"/><path d="M18 14l4 3-4 3z" fill="currentColor" stroke="none"/></svg>
+    <span>播放队列</span><span class="tool-badge" id="queueBadge">0</span>
+  </button>
+  <button type="button" class="tool-btn" id="openPlaylists" data-open="playlists" title="播放列表">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h11M4 18h7"/><circle cx="17" cy="17" r="3"/><path d="M20 17V8l2 1"/></svg>
+    <span>播放列表</span><span class="tool-badge" id="playlistBadge">0</span>
+  </button>
+  <button type="button" class="tool-btn" id="openLibrary" data-open="library" title="已下载">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5m0 0l-2.2-2.2M12 16l2.2-2.2"/></svg>
+    <span>已下载</span><span class="tool-badge" id="libBadge">0</span>
+  </button>
+  <button type="button" class="tool-btn" id="openTasks" data-open="tasks" title="下载任务">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
+    <span>下载任务</span><span class="tool-badge" id="taskBadge">0</span>
+  </button>
+  <div class="nav-bottom">
+    <button type="button" id="cookieBtn" class="nav-item" title="账号与 Cookie 管理"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2c0-3 3.5-5 8-5s8 2 8 5v2"/></svg><span>账号管理</span></button>
+    <button type="button" id="updateBtn" class="nav-item" title="检查 musicdl 更新" aria-label="检查 musicdl 更新"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg><span>musicdl <span id="updateLabel">检查更新</span></span></button>
+  </div>
+</nav>
+
+<!-- Now playing bar -->
+<footer class="player" id="player" data-empty="true">
+  <div class="np-meta">
+    <div class="np-cover" id="npCover"><div class="np-cover-fallback">♪</div></div>
+    <div class="np-text">
+      <div class="np-title" id="npTitle">未在播放</div>
+      <div class="np-artist" id="npArtist">选择一首歌开始</div>
+    </div>
+    <button class="np-lyric-btn" id="lyricsToggle" title="歌词">词</button>
+  </div>
+
+  <div class="np-center">
+    <div class="transport">
+      <button id="prevBtn" class="t-btn" aria-label="上一首" title="上一首 (Alt+←)，播放超过 3 秒时先回到开头"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 5h2v14H5zM19 5L9 12l10 7z" fill="currentColor"/></svg></button>
+      <button id="playBtn" class="t-btn play" aria-label="播放/暂停" title="播放/暂停 (空格)">
+        <svg class="ic-play" viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+        <svg class="ic-pause" viewBox="0 0 24 24" width="22" height="22"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+      </button>
+      <button id="nextBtn" class="t-btn" aria-label="下一首" title="下一首 (Alt+→)"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M17 5h2v14h-2zM5 5l10 7L5 19z" fill="currentColor"/></svg></button>
+      <button id="modeBtn" class="t-btn mode" aria-label="播放模式" title="播放模式"></button>
+    </div>
+    <div class="seek">
+      <span class="time" id="curTime">0:00</span>
+      <div class="seek-track" id="seekTrack"><div class="seek-fill" id="seekFill"></div><div class="seek-knob" id="seekKnob"></div></div>
+      <span class="time" id="durTime">0:00</span>
+    </div>
+  </div>
+
+  <div class="np-right">
+    <canvas class="viz" id="viz" width="220" height="44"></canvas>
+    <div class="vol" id="volBox">
+      <button type="button" id="volBtn" class="vol-btn" title="静音 (M)"></button>
+      <div class="vol-track" id="volTrack"><div class="vol-fill" id="volFill"></div></div>
+    </div>
+  </div>
+</footer>
+
+<!-- Playlist picker modal -->
+<div class="modal-mask" id="plPicker" hidden>
+  <div class="modal-card pl-picker-card">
+    <div class="modal-head"><span>加入播放列表</span><button type="button" class="modal-x" data-close="plPicker" aria-label="关闭">✕</button></div>
+    <div class="pl-picker-track" id="plPickerTrack"></div>
+    <ul class="pl-pick-list" id="plPickList"></ul>
+    <div class="modal-actions">
+      <button type="button" class="mini-btn" data-close="plPicker">取消</button>
+      <button type="button" class="mini-btn accent" id="plPickerNewBtn">＋ 新建播放列表并加入</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal: search depth / sources / update -->
+<div class="modal-mask" id="settingsModal" hidden>
+  <div class="modal-card settings-card">
+    <div class="modal-head"><span>设置</span><button type="button" class="modal-x" data-close="settingsModal" aria-label="关闭">✕</button></div>
+    <div class="settings-body">
+      <section class="set-sec">
+        <h3>搜索设置</h3>
+        <div class="set-row"><span>单个音源最长等待时间</span><span class="set-val"><b id="setTimeoutVal">50</b> 秒</span></div>
+        <input type="range" id="setTimeout" min="5" max="180" step="5" value="50">
+        <div class="set-hint">时间越短，慢速音源越早停止。索引搜索会先显示曲目信息，再在后台解析音频。</div>
+        <div class="set-row"><span>每个音源的结果上限</span><span class="set-val"><b id="setPerSourceVal">50</b> 条</span></div>
+        <input type="range" id="setPerSource" min="5" max="200" step="5" value="50">
+        <label class="set-check"><input type="checkbox" id="setIndexMode" checked> <span>优先使用索引搜索</span></label>
+      </section>
+      <section class="set-sec">
+        <h3><label for="setDownloadDir">下载位置</label></h3>
+        <div class="download-path">
+          <input type="text" id="setDownloadDir" autocomplete="off" spellcheck="false" aria-describedby="downloadHint" placeholder="输入本机文件夹的完整路径">
+          <button type="button" class="mini-btn" id="pickDownloadDir" hidden>选择文件夹</button>
+          <button type="button" class="mini-btn" id="resetDownloadDir">恢复默认</button>
+        </div>
+        <div class="set-hint" id="downloadHint">请选择已有的本机文件夹。保存后只影响新任务，已下载的文件留在原处。</div>
+      </section>
+      <section class="set-sec">
+        <h3>音乐源 <small>勾选后可在搜索页继续筛选</small></h3>
+        <div class="set-src-actions">
+          <button type="button" class="mini-btn" id="setSrcDefault">默认 10 源</button>
+          <button type="button" class="mini-btn" id="setSrcAll">全选</button>
+          <button type="button" class="mini-btn" id="setSrcNone">全不选</button>
+          <span class="set-src-count" id="setSrcCount"></span>
+        </div>
+        <div class="set-sources" id="setSources"></div>
+      </section>
+      <section class="set-sec">
+        <h3>账号登录 / Cookie <small>可选 · 默认使用 musicdl 的公开接口</small></h3>
+        <div class="set-hint">默认不需要登录。需要解析受限/会员曲目时，可为对应源保存自己的 Cookie（等同于账号登录凭证）。Cookie 只保存在本机 webplayer/cookies.json（明文），不会上传到 GitHub；风险与清理方法见页面内提示和 README。</div>
+        <div class="set-update-actions">
+          <button type="button" class="mini-btn accent" id="openCookiePage2">管理账号与 Cookie</button>
+          <span class="set-src-count" id="cookieSummary">读取中…</span>
+        </div>
+      </section>
+      <section class="set-sec">
+        <h3>外部依赖 <small>部分音源解析 / 下载需要这些命令行工具</small></h3>
+        <div class="set-deps" id="setDeps"><div class="dep-row"><span class="dep-ver">展开设置时检查…</span></div></div>
+        <div class="set-hint">程序会在系统 PATH 和项目的 tools\bin 目录中查找工具。依赖自检仅用于检查本机是否安装了 musicdl 上游可能用到的通用工具；请使用本人合法账号与平台授权的方式，遵守各平台服务条款及 musicdl 上游说明。安装新工具后重启服务生效。</div>
+      </section>
+      <section class="set-sec">
+        <h3>musicdl 版本与更新</h3>
+        <div class="set-ver">当前 <b id="setCurVer">-</b> · 最新 <b id="setLatestVer">-</b></div>
+        <div class="set-update-msg" id="setUpdateMsg"></div>
+        <label class="set-check"><input type="checkbox" id="setAutoUpdate" checked> <span>每次启动时自动检查 PyPI 最新版；有更新自动升级并重启服务</span></label>
+        <div class="set-update-actions">
+          <button type="button" class="mini-btn" id="setCheckUpdateBtn">检查更新</button>
+          <button type="button" class="mini-btn accent" id="setApplyUpdateBtn" hidden>立即更新到最新版</button>
+        </div>
+      </section>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="mini-btn" data-close="settingsModal">取消</button>
+      <button type="button" class="mini-btn accent" id="settingsSaveBtn">保存设置</button>
+    </div>
+  </div>
+</div>
+<audio id="audio" crossorigin="anonymous"></audio>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js?v=20261227glass6"></script>
+<script src="/static/results.js?v=20261227glass6"></script>
+<script src="/static/events.js?v=20261227glass6"></script>
+<script src="/static/player.js?v=20261227glass6"></script>
+<script src="/static/parts.js?v=20261227glass6"></script>
+<script src="/static/panels.js?v=20261227glass6"></script>
+<script src="/static/playlists.js?v=20261227glass6"></script>
+<script src="/static/theme.js?v=20261227glass6"></script>
+<script src="/static/desktop.js?v=20261227glass6"></script>
+<script src="/static/cookies.js?v=20261227glass6"></script>
+<script src="/static/settings.js?v=20261227glass6"></script>
+<script src="/static/tasks.js?v=20261227glass6"></script>
+</body>
+</html>

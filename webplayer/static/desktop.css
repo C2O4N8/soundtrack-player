@@ -1,0 +1,31 @@
+/* ==================================================================
+   独立桌面窗口：无边框 + 自定义标题栏 + 系统圆角（由 desktop.py 设置 DWM）
+   仅当 URL 带 ?desktop=1（html.desktop）时启用；浏览器版完全不受影响。
+   ================================================================== */
+:root{ --titlebar-h:36px; }
+.app-titlebar{display:none}
+html.desktop .app-titlebar{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  height:var(--titlebar-h); padding:0 6px 0 0; position:relative; z-index:12;
+  color:var(--muted); font:500 12px var(--font-b); user-select:none; -webkit-user-select:none;
+}
+.titlebar-drag{flex:1;height:100%;cursor:default;min-width:0}
+.titlebar-actions{display:flex; align-items:center; gap:2px; flex-shrink:0}
+.win-btn{width:40px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--muted); transition:background .12s,color .12s}
+.win-btn:hover{background:var(--ink-3); color:var(--text)}
+.win-btn.win-close:hover{background:#e5484d; color:#fff}
+.win-btn svg{width:13px; height:13px; pointer-events:none}
+html.desktop:not(.glass-on) :is(.side-drawer,.lyrics-panel){top:var(--titlebar-h)}
+html.desktop .results-head{top:0}
+html.desktop .toast{bottom:calc(var(--player-h) + 24px)}
+
+/* 无边框窗口的细边缘拖拽热区（仅桌面版） */
+html.desktop .resize-edge{position:fixed; z-index:40; background:transparent}
+html.desktop .resize-edge.e-top{top:0; left:10px; right:10px; height:4px; cursor:ns-resize}
+html.desktop .resize-edge.e-bottom{bottom:0; left:10px; right:10px; height:4px; cursor:ns-resize}
+html.desktop .resize-edge.e-left{left:0; top:10px; bottom:10px; width:4px; cursor:ew-resize}
+html.desktop .resize-edge.e-right{right:0; top:10px; bottom:10px; width:4px; cursor:ew-resize}
+html.desktop .resize-edge.e-tl{top:0; left:0; width:12px; height:12px; cursor:nwse-resize}
+html.desktop .resize-edge.e-tr{top:0; right:0; width:12px; height:12px; cursor:nesw-resize}
+html.desktop .resize-edge.e-bl{bottom:0; left:0; width:12px; height:12px; cursor:nesw-resize}
+html.desktop .resize-edge.e-br{bottom:0; right:0; width:12px; height:12px; cursor:nwse-resize}
