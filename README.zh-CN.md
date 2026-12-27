@@ -1,8 +1,10 @@
-# 声轨 · Soundtrack 使用指南
+# 声轨 · Soundtrack 扩展版使用指南
 
 [返回首页](README.md) · [下载正式版](https://github.com/C2O4N8/soundtrack-player/releases/latest) · [Android 使用与构建](https://github.com/C2O4N8/soundtrack-player/blob/main/android/README.md)
 
-Windows 版使用 [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl) 提供的音源能力，提供独立窗口和浏览器两种界面。感谢上游作者和贡献者。声轨由第三方独立开发，与上游没有隶属、合作或背书关系。Android 版采用独立的原生解析器。
+「声轨 · Soundtrack」的原作者是 [CharlesPikachu](https://github.com/CharlesPikachu)。[musicdl](https://github.com/CharlesPikachu/musicdl) 中的[原版 Web 播放器](https://github.com/CharlesPikachu/musicdl/tree/master/examples/claudeai-modern-web-music-player)已支持多音源搜索、播放、同步歌词、频谱和下载。可查阅[原始提交](https://github.com/CharlesPikachu/musicdl/commit/7f7ec14f0b1a2360316721efd4ed0c2b1d30b072)。
+
+本指南介绍本仓库维护的非官方扩展版。Windows 版在原有 Web 播放器上增加了桌面窗口、歌单管理、虚拟文件夹和 B 站分 P 等功能，仍可用浏览器打开。Android 原生客户端及其音源适配器由本仓库另行实现。
 
 ## 声轨 v0.3.0
 
@@ -65,7 +67,7 @@ Windows 版使用 [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/mus
 
 - **不绕过付费 / 会员 / DRM**：本项目尊重版权与平台授权机制，不提供绕过付费墙或数字版权保护的能力。登录 Cookie 仅用于让你以自己合法账号的身份使用 musicdl 已支持的接口；各源能搜索或播放什么内容，完全由平台授权与 musicdl 上游实现决定。以 Apple Music 为例，未配置会员 Cookie 时 musicdl 公开接口只返回官方 preview 试听片段；完整曲目请使用官方客户端或已授权的会员账号收听。请支持正版音乐。
 - **上游接口变动**：各平台接口与 musicdl 的适配由上游维护，部分源或曲目可能因平台调整、地区或账号权限而暂时不可用；本项目不保证所有源始终可用，也不对上游接口的可用性作任何承诺。
-- **非官方与许可证**：本项目为非官方第三方界面，与 musicdl 原作者无隶属或背书关系；musicdl 及其贡献者的版权声明与许可证适用于上游部分。若你分发或修改本项目，请同时阅读并遵守上游项目的许可证，并清晰保留原作者署名与来源链接。
+- **署名与许可**　原版声轨 Web 播放器和 musicdl 的上游代码保留原作者及贡献者的版权声明。修改或分发前请阅读并遵守上游许可证，保留原作者署名及原版链接。
 - **仅供个人学习研究**：请勿将本项目用于商业侵权、批量抓取或违反平台规则的行为。
 
 ## 桌面端目录结构（webplayer）

@@ -2,6 +2,8 @@
 
 [下载 APK](https://github.com/C2O4N8/soundtrack-player/releases/latest/download/Soundtrack-Android.apk) · [查看实机截图](../README.md#android)
 
+「声轨 · Soundtrack」源自 [CharlesPikachu 在 musicdl 中发布的 Web 播放器](https://github.com/CharlesPikachu/musicdl/tree/master/examples/claudeai-modern-web-music-player)。本仓库为扩展版另行开发了 Android 原生客户端。
+
 支持 Android 8.0 及以上。APK 内含独立的 Java 搜索与播放解析器，直接访问所选站点，无需运行电脑端或安装 Python。
 
 ## 从发现页开始

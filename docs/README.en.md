@@ -1,8 +1,10 @@
-# Soundtrack · 声轨
+# Soundtrack · 声轨 — Community Edition
 
 [中文首页](../README.md) · [Download for Windows or Android](https://github.com/C2O4N8/soundtrack-player/releases/latest)
 
-Soundtrack is a music player for Windows and Android. Both start with Bilibili enabled. Choose **＋ 选音源** on Windows or **音源** on Android to search other services.
+[CharlesPikachu](https://github.com/CharlesPikachu) published the original [Soundtrack (声轨) web player](https://github.com/CharlesPikachu/musicdl/tree/master/examples/claudeai-modern-web-music-player) in [musicdl](https://github.com/CharlesPikachu/musicdl). This repository maintains an unofficial extension for Windows and a native Android client.
+
+Both start with Bilibili enabled. Choose **＋ 选音源** on Windows or **音源** on Android to search other services.
 
 ## Soundtrack v0.3.0
 
@@ -14,7 +16,9 @@ Soundtrack is a music player for Windows and Android. Both start with Bilibili e
 
 ## Credits
 
-Windows uses [musicdl](https://github.com/CharlesPikachu/musicdl), maintained by CharlesPikachu and contributors, for search and source integration. Soundtrack is an independent, unofficial client with no affiliation or endorsement. The Android client implements its own adapters and does not distribute the desktop Python package.
+The Soundtrack name, web interface, streaming search, player, synced lyrics, spectrum and downloads all appear in [CharlesPikachu’s original release](https://github.com/CharlesPikachu/musicdl/commit/7f7ec14f0b1a2360316721efd4ed0c2b1d30b072). Thanks to CharlesPikachu and the musicdl contributors.
+
+This repository extends that web player with a Windows desktop window, playlist management, virtual folders and Bilibili multi-part playback. The native Android client and its source adapters were developed separately for this edition. The downloads linked here are published by this repository.
 
 ## Windows setup
 
@@ -64,7 +68,7 @@ Read the full [SECURITY.md](../SECURITY.md) before using cookies. Key points:
 
 - **No paywall/DRM circumvention**: this project respects copyright and platform authorisation, and provides no capability to bypass paywalls or digital rights management. Login cookies only let you use musicdl-supported interfaces with your own lawful account; what a source can search or play is determined by platform authorisation and musicdl's upstream implementation. For example, without member cookies musicdl's public Apple Music interface only returns official preview clips; for full tracks please use the official app or an authorised account. Please support legitimate music.
 - **Upstream changes**: platform APIs and musicdl integrations are maintained upstream. Some sources or tracks may become unavailable due to platform changes, region or account restrictions. This project makes no guarantee about source availability.
-- **Unofficial & licensing**: this is an unofficial third-party UI, not affiliated with or endorsed by musicdl's author. Copyright notices and licenses of musicdl and its contributors apply to upstream portions. If you distribute or modify this project, read and comply with the upstream license and keep the original author attribution and source links.
+- **Attribution and licensing** · Please retain the original credits, copyright notices and source links for Soundtrack’s web player and musicdl. Read and follow the upstream license before modifying or distributing the code.
 - **Personal study only**: do not use for commercial infringement, bulk scraping or violating platform rules.
 
 ## Structure

@@ -1,6 +1,8 @@
 # Cookie 使用风险与隐私说明 / Cookie Security & Privacy
 
-声轨（Soundtrack）是基于 [musicdl](https://github.com/CharlesPikachu/musicdl) 的第三方本地界面，与原作者无隶属或背书关系。本项目默认只调用 musicdl 提供的公开接口，**不内置、不要求任何账号 Cookie**。Cookie 登录是可选功能，仅用于让你以自己的合法账号使用上游已支持的接口。使用前请确认你已阅读并遵守 musicdl 上游说明、各平台服务条款与当地法律。
+「声轨 · Soundtrack」原版 Web 播放器由 CharlesPikachu 发布在 [musicdl 仓库](https://github.com/CharlesPikachu/musicdl/tree/master/examples/claudeai-modern-web-music-player)。以下说明适用于本仓库维护的非官方扩展版中的 Windows 桌面和浏览器界面。
+
+桌面端默认只调用 musicdl 提供的公开接口，**不内置、不要求任何账号 Cookie**。Cookie 登录是可选功能，仅用于让你以自己的合法账号使用上游已支持的接口。使用前请确认你已阅读并遵守 musicdl 上游说明、各平台服务条款与当地法律。
 
 ## 中文说明
 
@@ -39,7 +41,7 @@ Cookie 功能按「现状」提供，不保证任何源长期可用或账号绝�
 
 ## English summary
 
-- Soundtrack is an unofficial third-party UI built on [musicdl](https://github.com/CharlesPikachu/musicdl) by CharlesPikachu and contributors; we are not affiliated with or endorsed by the original author. Please respect upstream documentation and platform terms.
+- CharlesPikachu published the [original Soundtrack web player](https://github.com/CharlesPikachu/musicdl/tree/master/examples/claudeai-modern-web-music-player) in musicdl. This notice covers the Windows and browser interfaces of this repository’s unofficial extension. Please respect upstream documentation and platform terms.
 - Cookies are **login credentials**. Never share them, post screenshots of them, or commit `webplayer/cookies.json` to GitHub.
 - Cookies are stored locally in **plaintext JSON** at `webplayer/cookies.json` and only sent to the matching platform through musicdl requests. The UI never echoes full cookie values.
 - Use a throwaway/low-privilege account. Automated requests may trigger verification or limits. This project does not bypass paywalls, membership entitlements or DRM; use official apps or authorised accounts for full content and support legitimate music.

@@ -2,7 +2,13 @@
   <img src="webplayer/static/soundtrack.svg" width="88" height="88" alt="声轨图标">
 </p>
 
-<h1 align="center">声轨 · Soundtrack</h1>
+<h1 align="center">声轨 · Soundtrack 扩展版</h1>
+
+<p align="center">
+  原作者 <a href="https://github.com/CharlesPikachu"><strong>CharlesPikachu</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/CharlesPikachu/musicdl/tree/master/examples/claudeai-modern-web-music-player">声轨 Web 原版</a>
+  &nbsp; · &nbsp; <a href="https://github.com/CharlesPikachu/musicdl">musicdl 原仓库</a>
+</p>
 
 <p align="center">在电脑和手机上搜索声音，把在线收藏和本地音乐放进同一张歌单。</p>
 
@@ -63,8 +69,14 @@
 
 软件更新使用 GitHub Releases，下载可选 gh-proxy.com 加速。Windows 里的「musicdl 解析组件」只更新底层 Python 依赖。
 
-## 来源与隐私
+## 原作与本仓库的改动
 
-感谢 [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl) 及其贡献者为桌面版提供的音源支持。声轨是独立开发的第三方播放器，与上游无隶属或背书关系。Windows 通过安装脚本获取依赖，Android 使用独立实现的站点适配器。请遵守[上游使用说明](https://pypi.org/project/musicdl/2.14.2/)和各平台规则，仅收听和保存获授权的内容。
+**CharlesPikachu** 在 musicdl 仓库中发布了[「声轨 · Soundtrack」Web 播放器](https://github.com/CharlesPikachu/musicdl/tree/master/examples/claudeai-modern-web-music-player)。[原版](https://github.com/CharlesPikachu/musicdl/commit/7f7ec14f0b1a2360316721efd4ed0c2b1d30b072)就已提供多音源搜索、在线播放、同步歌词、频谱和下载功能。感谢原作者和 musicdl 贡献者。
+
+本仓库维护非官方扩展版。Windows 版沿用原作名称和 Web 播放器，在此基础上增加桌面窗口、歌单管理、虚拟文件夹和 B 站分 P 等功能。Android 原生客户端及其音源适配器由本仓库另行实现。上方下载链接指向本仓库的发行包。
+
+## 使用与隐私
+
+请遵守[上游使用说明](https://pypi.org/project/musicdl/2.14.2/)和各平台规则，仅收听和保存获授权的内容。
 
 Windows 的登录 Cookie 可选，启用后以明文保存在本机。请勿分享使用过的安装目录。详见[安全与隐私说明](SECURITY.md)。
