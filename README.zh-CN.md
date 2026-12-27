@@ -8,12 +8,14 @@
 
 1. 完整解压到可写的本机目录。建议使用 Python 3.13 x64。桌面窗口使用系统的 Microsoft Edge WebView2 Runtime。
 2. 首次联网运行 `setup.cmd`，等待安装完成。它会建立项目专用的 `.venv`、安装 Python 依赖并核验 WebView2 SDK。源码版还会编译原生窗口。
-3. 双击 `musicdl-desktop.cmd`。若只使用浏览器，双击 `musicdl-web.cmd`，打开控制台打印的本机地址。不要直接运行 `SoundtrackHost.exe`。
+3. 安装包用户双击根目录的 `Soundtrack.exe`。也可运行 `musicdl-desktop.cmd`，或用 `musicdl-web.cmd` 在浏览器访问控制台打印的地址。不要直接运行 `SoundtrackHost.exe`。
 4. 在「设置 → 下载位置」选已有文件夹，保存后新任务按来源分目录保存。也可在「已下载 → 更改位置」进入。歌单在线条目右侧的向下箭头可保存有权下载的内容。修改位置不会搬动旧文件。
 
 安装时采用 musicdl 2.14.2，上游包随附的许可为 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)，Copyright (c) 2018–2026 CharlesPikachu。启动后的上游自动更新可在设置中关闭。部分功能另需外部工具，可在设置中查看依赖状态。
 
 服务只监听本机。默认曲库位于 `webplayer/downloads/`，曲库元数据、歌单、设置和可选 Cookie 保存在 `webplayer/` 中的 `library_meta.json`、`playlists.json`、`settings.json` 和 `cookies.json`。不要分享用过的目录。
+
+在「已下载」点曲目旁边的 ＋，选择已有播放列表，或新建列表并加入。加入不会切歌，也不会复制文件。相同的文件不能重复加入同一个列表。移出曲目或删除歌单会保留本地文件。手动删除原文件后，歌单会标为「文件缺失」，整单播放时自动跳过。
 
 ## 低内存 / 低渲染压力架构
 

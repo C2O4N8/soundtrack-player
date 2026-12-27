@@ -8,10 +8,12 @@
 
 1. Extract the entire archive into a writable local folder. Use 64-bit Python 3.13 and the Microsoft Edge WebView2 Runtime for desktop mode.
 2. Run `setup.cmd` with internet access. It creates a local `.venv`, installs Python dependencies, restores the verified WebView2 SDK and builds the native host if missing.
-3. Run `musicdl-desktop.cmd` or use `musicdl-web.cmd` and open the local URL printed by the server.
+3. Open `Soundtrack.exe` from the extracted Windows package, run `musicdl-desktop.cmd`, or use `musicdl-web.cmd` and open the local URL printed by the server.
 4. Choose an existing folder in Settings to change the destination of new downloads. Existing files stay in place. The arrow next to an online playlist entry saves content you are authorized to download.
 
 Initial setup installs musicdl 2.14.2, distributed under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/), Copyright (c) 2018–2026 CharlesPikachu. Automatic upstream updates can be turned off in Settings. Some sources require additional external tools. Keep the local settings, cookies, playlists and downloads private.
+
+Use **+** next to a download to add it to an existing or new playlist. This leaves playback and the queue untouched. Playlists reference the selected file, skip missing files and keep the audio when you remove an entry or delete a playlist.
 
 ## Low-memory / low-render architecture
 

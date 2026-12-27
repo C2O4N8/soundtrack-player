@@ -6,10 +6,19 @@
 let playlists = [];
 let currentPlaylistId = null;
 let plPickerTrack = null;
+let pickerBusy = false;
+let playlistVersion = 0;
 const playlistDownloads = new Set();
 
 function plItemKey(it) { return String(it.title || '').trim().toLowerCase() + '|' + String(it.artist || '').trim().toLowerCase(); }
-function isPlItemDownloaded(it) { return !!it.downloaded || localKeys.has(plItemKey(it)); }
+function isPlItemDownloaded(it) {
+  return it.localOnly ? !!it.downloaded : !!it.downloaded || localKeys.has(plItemKey(it));
+}
+function missingFile(it) { return it.localOnly && !it.downloaded; }
+function containsTrack(pl, track) {
+  return pl.items.some(it => it.localOnly && track.localId
+    ? it.localId === track.localId : plItemKey(it) === libKey(track));
+}
 function findPlaylist(pid) { return playlists.find(p => p.id === pid) || null; }
 
 function updatePlaylistCounts() {
@@ -19,14 +28,29 @@ function updatePlaylistCounts() {
 }
 
 async function loadPlaylists() {
+  const seq = ++playlistVersion;
   try {
-    const data = await fetch('/api/playlists', { cache: 'no-store' }).then(r => r.json());
-    playlists = Array.isArray(data.playlists) ? data.playlists : [];
+    const res = await fetch('/api/playlists', { cache: 'no-store' });
+    const data = await res.json();
+    if (seq !== playlistVersion) return;
+    if (!res.ok || !Array.isArray(data.playlists)) throw new Error('读取播放列表失败');
+    playlists = data.playlists;
     if (currentPlaylistId && !findPlaylist(currentPlaylistId)) currentPlaylistId = null;
     updatePlaylistCounts();
     renderPlaylistsView();
-    if (!$('#plPicker').hidden) renderPickerList();
-  } catch (err) { console.warn('loadPlaylists failed', err); }
+    if (plPickerTrack) renderPickerList();
+  } catch (err) {
+    if (seq === playlistVersion && plPickerTrack) pickerError('读取播放列表失败，请稍后重试');
+    console.warn('loadPlaylists failed', err);
+  }
+}
+
+function storePlaylist(pl) {
+  ++playlistVersion; // Ignore a slower GET started before this successful write.
+  const i = playlists.findIndex(p => p.id === pl.id);
+  if (i < 0) playlists.push(pl);
+  else playlists[i] = pl;
+  renderPlaylistsView();
 }
 
 function renderPlaylistsView() {
@@ -46,7 +70,7 @@ function renderPlaylistsView() {
       <span class="q-idx">≡</span>
       <span class="q-main"><span class="q-name">${esc(pl.name)}</span><span class="q-sub">${total} 首 · ${down} 首已下载</span></span>
       <span class="lib-act">
-        <button type="button" class="lib-btn pl-row-play" title="按顺序播放整个列表">${ICON_PLAY}</button>
+        <button type="button" class="lib-btn pl-row-play" title="按顺序播放整个列表" ${pl.items.some(it => !missingFile(it)) ? '' : 'disabled'}>${ICON_PLAY}</button>
       </span>
     </li>`;
   }).join('');
@@ -56,6 +80,7 @@ function plTrackFromItem(pl, it) {
   const downloaded = isPlItemDownloaded(it);
   return {
     id: `pl:${pl.id}:${it.id}`, kind: 'playlist', token: null, playlistId: pl.id, itemId: it.id,
+    localId: it.localOnly ? it.localId : null,
     song_name: it.title || '未知曲目', singers: it.artist || '未知艺人', album: it.album || pl.name || '',
     ext: (it.ext || '').toLowerCase(), file_size: it.fileSize || '', duration: it.duration || '',
     cover_url: it.coverUrl || '', source: it.source || '', source_label: `${it.source || '列表'} · ${downloaded ? '本地' : '在线解析'}`,
@@ -72,21 +97,23 @@ function renderPlaylistDetail() {
   $('#plDetailName').textContent = pl.name;
   const list = $('#plItemList');
   const items = pl.items || [];
+  $('#plPlayAllBtn').disabled = $('#plShuffleBtn').disabled = !items.some(it => !missingFile(it));
   $('#plItemEmpty').hidden = items.length > 0;
   renderDrawerRows(list, items, (it, i) => {
     const downloaded = isPlItemDownloaded(it);
+    const missing = missingFile(it);
     const tid = `pl:${pl.id}:${it.id}`;
     const downloading = playlistDownloads.has(tid);
     const downloadLabel = downloading ? '下载中' : '下载这一首';
     const playing = tid === currentId;
     const sub = [it.artist || '未知艺人', it.source || '', it.ext ? it.ext.toUpperCase() : '', it.fileSize || '', it.duration || ''].filter(Boolean).join(' · ');
-    return `<li class="q-item pl-item${playing ? ' playing' : ''}" data-track-id="${esc(tid)}" data-iid="${esc(it.id)}" title="${esc(it.title)}">
+    return `<li class="q-item pl-item${playing ? ' playing' : ''}${missing ? ' missing' : ''}" data-track-id="${esc(tid)}" data-iid="${esc(it.id)}" title="${esc(it.title)}">
       <span class="q-idx">${playing ? '♪' : (i + 1)}</span>
       <span class="q-main"><span class="q-name">${esc(it.title || '未知曲目')}</span><span class="q-sub">${esc(sub)}</span></span>
-      <span class="pl-flag ${downloaded ? 'down' : 'online'}" title="${downloaded ? '已下载：播放时直接使用本地文件' : '未下载：播放时在线解析音频流'}">${downloaded ? '已下载' : '在线'}</span>
+      <span class="pl-flag ${missing ? 'missing' : downloaded ? 'down' : 'online'}" title="${missing ? '请恢复原文件或移出播放列表' : downloaded ? '播放时直接使用本地文件' : '播放时在线解析音频流'}">${missing ? '文件缺失' : downloaded ? '已下载' : '在线'}</span>
       <span class="lib-act">
-        <button type="button" class="lib-btn pl-item-play" title="播放这一首">${ICON_PLAY}</button>
-        ${downloaded ? '' : `<button type="button" class="lib-btn pl-item-download" title="${downloadLabel}" aria-label="${downloadLabel}" aria-busy="${downloading}" ${downloading ? 'disabled' : ''}>${ICON_DL}</button>`}
+        <button type="button" class="lib-btn pl-item-play" title="播放这一首" ${missing ? 'disabled' : ''}>${ICON_PLAY}</button>
+        ${downloaded || missing ? '' : `<button type="button" class="lib-btn pl-item-download" title="${downloadLabel}" aria-label="${downloadLabel}" aria-busy="${downloading}" ${downloading ? 'disabled' : ''}>${ICON_DL}</button>`}
         <button type="button" class="lib-btn pl-item-remove" title="移出播放列表">✕</button>
       </span>
     </li>`;
@@ -96,6 +123,7 @@ function renderPlaylistDetail() {
 function playlistCatalogIds(pl) {
   const ids = [];
   for (const it of pl.items) {
+    if (missingFile(it)) continue;
     const t = plTrackFromItem(pl, it);
     catalog.set(t.id, t);
     ids.push(t.id);
@@ -108,6 +136,7 @@ function playPlaylist(pid, startItemId = null) {
   if (!pl) return;
   if (!pl.items.length) { toast('播放列表是空的'); return; }
   const ids = playlistCatalogIds(pl);
+  if (!ids.length || (startItemId && !ids.includes(`pl:${pid}:${startItemId}`))) { toast('本地文件已移除'); return; }
   queue = ids.slice();
   history = [];
   renderQueue();
@@ -119,8 +148,9 @@ function shufflePlaylist(pid) {
   const pl = findPlaylist(pid);
   if (!pl) return;
   if (!pl.items.length) { toast('播放列表是空的'); return; }
-  setMode('shuffle', true);
   const ids = playlistCatalogIds(pl);
+  if (!ids.length) { toast('本地文件已移除'); return; }
+  setMode('shuffle', true);
   shuffleArray(ids);
   queue = ids;
   history = [];
@@ -129,72 +159,111 @@ function shufflePlaylist(pid) {
   toast(`随机播放 ${ids.length} 首`);
 }
 
-async function createPlaylist(name) {
-  const clean = String(name || '').trim();
-  if (!clean) return null;
-  try {
-    const res = await fetch('/api/playlists', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: clean }) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) { toast(data.error || '新建播放列表失败'); return null; }
-    await loadPlaylists();
-    return data.playlist;
-  } catch { toast('新建播放列表失败'); return null; }
+function trackRef(track) {
+  return track.localId ? {localId: track.localId} : {token: track.token};
 }
 
-async function addTrackToPlaylist(pid, track) {
-  if (!track || !track.token) { toast('曲目已过期，请重新搜索'); return false; }
-  try {
-    const res = await fetch(`/api/playlists/${encodeURIComponent(pid)}/items`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: track.token }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) { toast(data.error || '加入播放列表失败'); return false; }
-    const i = playlists.findIndex(p => p.id === pid);
-    if (i >= 0 && data.playlist) playlists[i] = data.playlist;
-    updatePlaylistCounts(); renderPlaylistsView();
-    return true;
-  } catch { toast('加入播放列表失败'); return false; }
+async function writePlaylist(path, body, method = 'POST') {
+  const res = await fetch('/api/playlists' + path, {
+    method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
+  }).catch(() => null);
+  if (!res) throw new Error('连接失败，请稍后重试');
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok || !data.playlist) {
+    if (data.duplicate || res.status === 404) loadPlaylists();
+    throw new Error(data.error || '保存播放列表失败，请重试');
+  }
+  storePlaylist(data.playlist);
+  return data.playlist;
+}
+
+function createPlaylist(name, track) {
+  return writePlaylist('', {name: name.trim(), ...(track ? trackRef(track) : {})});
 }
 
 /* ---------------- picker modal ---------------- */
+function pickerError(message = '') {
+  $('#plPickError').textContent = message;
+  $('#plPickError').hidden = !message;
+}
+
 function renderPickerList() {
+  if (!plPickerTrack) return;
   const list = $('#plPickList');
   if (!playlists.length) {
-    list.innerHTML = '<li class="pl-pick-empty">还没有播放列表，点下方「新建播放列表并加入」。</li>';
+    list.innerHTML = '<li class="pl-pick-empty">还没有播放列表，点下方按钮新建。</li>';
     return;
   }
+  const focusId = list.contains(document.activeElement) ? document.activeElement.dataset.pid : null;
   list.innerHTML = playlists.map(pl => {
+    const added = containsTrack(pl, plPickerTrack);
     const down = pl.items.filter(isPlItemDownloaded).length;
-    return `<li class="pl-pick-row" data-pid="${esc(pl.id)}">
-      <span class="pl-pick-name">${esc(pl.name)}</span>
-      <span class="pl-pick-count">${pl.items.length} 首 · ${down} 首已下载</span>
-    </li>`;
+    return `<li><button type="button" class="pl-pick-row${added ? ' added' : ''}" data-pid="${esc(pl.id)}" ${added || pickerBusy ? 'disabled' : ''}>
+      <span class="pl-pick-name" title="${esc(pl.name)}">${esc(pl.name)}</span>
+      <span class="pl-pick-count">${added ? '✓ 已加入' : pl.items.length + ' 首 · ' + down + ' 首已下载'}</span>
+    </button></li>`;
   }).join('');
+  if (focusId) list.querySelector(`[data-pid="${CSS.escape(focusId)}"]`)?.focus({preventScroll:true});
 }
 
 function openPlaylistPicker(track) {
+  if (plPickerTrack) return;
+  if (!track?.localId && !track?.token) { toast('曲目已失效，请刷新后重试'); return; }
   plPickerTrack = track;
-  $('#plPickerTrack').textContent = `即将加入：${track.song_name} · ${track.singers}`;
+  pickerError();
+  $('#plPickerTrack').textContent = `${track.song_name} · ${track.singers}`;
   renderPickerList();
   $('#plPicker').hidden = false;
+  $('#plPickList').scrollTop = 0;
+  loadPlaylists();
 }
 
-function closePicker() { $('#plPicker').hidden = true; plPickerTrack = null; }
+function closePicker() {
+  if (pickerBusy) return;
+  $('#plPicker').hidden = true;
+  plPickerTrack = null;
+}
+
+function setPickerBusy(busy) {
+  pickerBusy = busy;
+  $('#plPickList').setAttribute('aria-busy', String(busy));
+  for (const btn of $$('#plPicker button')) btn.disabled = busy || btn.classList.contains('added');
+}
 
 $('#plPickList').addEventListener('click', async (e) => {
-  const row = e.target.closest('.pl-pick-row'); if (!row || !plPickerTrack) return;
-  const pid = row.dataset.pid, pl = findPlaylist(pid), track = plPickerTrack;
-  if (await addTrackToPlaylist(pid, track)) { toast(`已加入播放列表「${pl ? pl.name : ''}」`); closePicker(); }
+  const row = e.target.closest('.pl-pick-row');
+  if (!row || row.disabled || pickerBusy || !plPickerTrack) return;
+  const pl = findPlaylist(row.dataset.pid);
+  if (!pl || containsTrack(pl, plPickerTrack)) return;
+  pickerError();
+  setPickerBusy(true);
+  try {
+    const saved = await writePlaylist(`/${encodeURIComponent(pl.id)}/items`, trackRef(plPickerTrack));
+    toast(`已加入播放列表「${saved.name}」`);
+  } catch (err) {
+    pickerError(err.message);
+    return;
+  } finally {
+    setPickerBusy(false);
+  }
+  closePicker();
 });
 
 $('#plPickerNewBtn').onclick = async () => {
-  if (!plPickerTrack) { closePicker(); return; }
+  if (!plPickerTrack || pickerBusy) return;
   const name = window.prompt('新建播放列表名称：', '我的歌单');
-  if (!name || !name.trim()) return;
-  const pl = await createPlaylist(name);
-  if (!pl) return;
-  const track = plPickerTrack;
-  if (await addTrackToPlaylist(pl.id, track)) { toast(`已新建「${pl.name}」并加入`); closePicker(); }
+  if (!name?.trim()) return;
+  setPickerBusy(true);
+  try {
+    const pl = await createPlaylist(name, plPickerTrack);
+    toast(`已新建「${pl.name}」并加入`);
+  } catch (err) {
+    pickerError(err.message);
+    return;
+  } finally {
+    setPickerBusy(false);
+  }
+  closePicker();
 };
 
 /* ---------------- drawer interactions ---------------- */
@@ -222,7 +291,7 @@ $('#plItemList').addEventListener('click', async (e) => {
 async function downloadPlaylistItem(pid, iid) {
   const pl = findPlaylist(pid);
   const item = pl?.items.find(it => it.id === iid);
-  if (!item || isPlItemDownloaded(item)) return;
+  if (!item || item.localOnly || isPlItemDownloaded(item)) return;
   const track = plTrackFromItem(pl, item);
   if (playlistDownloads.has(track.id)) { toast('已加入下载任务'); return; }
   // Track the logical row. The virtual list can replace any button during a request.
@@ -258,7 +327,8 @@ async function removePlaylistItem(pid, iid) {
     if (currentId === tid) {
       if (queue.length) play(queue[0], { record: false }); else stopPlayback();
     }
-    await loadPlaylists();
+    storePlaylist(data.playlist);
+    renderQueue();
     toast('已移出播放列表');
   } catch { toast('移出失败'); }
 }
@@ -266,8 +336,10 @@ async function removePlaylistItem(pid, iid) {
 $('#plNewBtn').onclick = async () => {
   const name = window.prompt('新建播放列表名称：', '我的歌单');
   if (!name || !name.trim()) return;
-  const pl = await createPlaylist(name);
-  if (pl) { currentPlaylistId = pl.id; renderPlaylistsView(); toast(`已新建播放列表「${pl.name}」`); }
+  try {
+    const pl = await createPlaylist(name);
+    currentPlaylistId = pl.id; renderPlaylistsView(); toast(`已新建播放列表「${pl.name}」`);
+  } catch (err) { toast(err.message); }
 };
 
 $('#plBackBtn').onclick = () => { currentPlaylistId = null; renderPlaylistsView(); };

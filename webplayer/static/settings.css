@@ -65,7 +65,15 @@
 .pl-picker-track{padding:0 22px 10px;font-size:12.5px;color:var(--muted);line-height:1.5;word-break:break-word}
 .pl-pick-list{list-style:none;padding:0 16px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;flex:1;min-height:0;max-height:260px}
 .pl-pick-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;background:var(--ink);border:1px solid var(--line);cursor:pointer;transition:all .15s}
-.pl-pick-row:hover{border-color:var(--line-2);background:var(--ink-3)}
+.pl-pick-row{width:100%;text-align:left}
+.pl-pick-row:not(:disabled):hover{border-color:var(--amber);background:var(--ink-3)}
+.pl-pick-row:disabled{cursor:default;color:var(--muted)}
+.pl-pick-row.added .pl-pick-count{color:var(--mint)}
+.pl-pick-list[aria-busy=true]{cursor:progress}
+.pl-error{margin:8px 22px 0;font-size:13px;line-height:1.5;color:#ffa0ac;overflow-wrap:anywhere}
+html[data-theme="ivory"] .pl-error{color:#ae2041}
+.pl-item.missing{cursor:default}
+.pl-flag.missing{color:var(--muted);border:1px solid var(--line-2)}
 .pl-pick-name{font-size:13.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-pick-count{font-family:var(--font-m);font-size:10.5px;color:var(--muted);white-space:nowrap}
 .pl-pick-empty{font-size:13px;color:var(--muted-2);text-align:center;padding:26px 10px}

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -53,6 +54,68 @@ class PlaylistTest(unittest.TestCase):
             self.assertTrue(res.get_json()['downloaded'])
             self.assertEqual(self.client.get('/api/playlist/stream/p/remote').location, '/api/local/abc')
             registry.add_snapshot.assert_not_called()
+
+    def test_atomic_creation_and_input_validation(self):
+        for body, status in [({}, 400), ({'localId': []}, 400), ({'token': 1}, 400),
+                             ({'localId': 'x', 'token': 't'}, 400),
+                             ({'localId': '../song.mp3'}, 404), ({'localId': 'deleted'}, 404)]:
+            self.assertEqual(self.client.post('/api/playlists/p/items', json=body).status_code, status)
+        self.assertEqual(self.client.post('/api/playlists', json={'name': 'New', 'localId': 'deleted'}).status_code, 404)
+        self.assertEqual(len(self.client.get('/api/playlists').json['playlists']), 1)
+        with patch.object(playlists.search_engine, 'REGISTRY') as reg:
+            reg.get.return_value = {'song_info': SimpleNamespace(song_name='Song', singers='Artist')}
+            pl = self.client.post('/api/playlists', json={'name': 'New', 'token': 'test'}).json['playlist']
+            self.assertEqual(pl['items'][0]['title'], 'Song')
+            self.local.return_value = [dict(id='x', song_name='Song', singers='Artist')]
+            self.assertTrue(self.client.post('/api/playlists/' + pl['id'] + '/items', json={'localId':'x'}).json['duplicate'])
+
+
+class LocalPlaylistIntegrationTest(unittest.TestCase):
+    def test_pinned_recording_persistence_and_removal(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(playlists.local_library, '_ffprobe_duration', return_value=''):
+            root = Path(tmp)
+            library = root / 'downloads'
+            library.mkdir()
+            external = root / 'outside'
+            external.mkdir()
+            path = str(root / 'playlists.json')
+            app = Flask(__name__)
+            playlists.local_library.register(app, str(library))
+            playlists.register(app, path)
+            c = app.test_client()
+            ids = []
+            for i, folder in enumerate([library, external]):
+                f = folder / 'clip.wav'
+                f.write_bytes(b'fixture' + bytes([i]))
+                meta = SimpleNamespace(song_name='Same', singers='Artist', lyric='marker-' + str(i))
+                ids.append(playlists.local_library.remember(str(f), meta))
+            other = external / 'private.wav'
+            other.write_bytes(b'not registered')
+            created = c.post('/api/playlists', json={'name': '本地歌单', 'localId': ids[1], 'title': 'forged'})
+            self.assertEqual(created.status_code, 200)
+            pl = created.json['playlist']
+            self.assertEqual(pl['items'][0]['title'], 'Same')
+            self.assertNotIn(str(external), Path(path).read_text(encoding='utf-8'))
+            playlist = '/api/playlists/' + pl['id']
+            add = playlist + '/items'
+            self.assertEqual(c.post(add, json={'localId': ids[1]}).status_code, 409)
+            self.assertEqual(c.post(add, json={'localId': str(other)}).status_code, 404)
+            self.assertEqual(c.post(add, json={'localId': ids[0]}).status_code, 200)
+            playlists.init(path)
+            items = c.get('/api/playlists').json['playlists'][0]['items']
+            self.assertEqual([it['localId'] for it in items], ids[::-1])
+            self.assertTrue(all(it['downloaded'] for it in items))
+            ref = pl['id'] + '/' + items[0]['id']
+            stream = '/api/playlist/stream/' + ref
+            self.assertEqual(c.get(stream).location, '/api/local/' + ids[1])
+            self.assertEqual(c.get('/api/playlist/lyric/' + ref).json, {'lyric': 'marker-1'})
+            self.assertEqual(c.post(add + '/' + items[0]['id'] + '/token').status_code, 409)
+            self.assertEqual(c.delete('/api/library/' + ids[1]).status_code, 200)
+            self.assertEqual(c.get(stream).status_code, 404)
+            self.assertFalse(c.get('/api/playlists').json['playlists'][0]['items'][0]['downloaded'])
+            self.assertEqual(c.delete(add + '/' + items[0]['id']).status_code, 200)
+            self.assertEqual(c.delete(playlist).status_code, 200)
+            self.assertTrue((library / 'clip.wav').exists() and other.exists())
 
 
 if __name__ == '__main__':

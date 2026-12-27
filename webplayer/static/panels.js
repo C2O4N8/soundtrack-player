@@ -210,8 +210,10 @@ let libraryVersion = 0;
 async function loadLibrary() {
   const seq = ++libraryVersion;
   try {
-    const data = await fetch('/api/library', { cache: 'no-store' }).then(r => r.json());
+    const res = await fetch('/api/library', { cache: 'no-store' });
+    const data = await res.json();
     if (seq !== libraryVersion) return;
+    if (!res.ok || !Array.isArray(data.items)) throw new Error('读取曲库失败');
     $('#libDir').title = $('#libDir').textContent = data.dir || '';
     const oldLocal = new Set(localItems);
     const newIds = [];
@@ -224,6 +226,11 @@ async function loadLibrary() {
       localKeys.set(libKey(t), t.id);
     }
     if (oldLocal.size) {
+      // Queued playlist rows have their own ids, even when they point at
+      // the same local file. Don't keep a dead entry in the queue.
+      for (const [id, track] of catalog) {
+        if (track.kind === 'playlist' && track.localId && oldLocal.has('local:' + track.localId)) oldLocal.add(id);
+      }
       for (const id of oldLocal) catalog.delete(id);
       queue = queue.filter(id => !oldLocal.has(id));
       history = history.filter(id => !oldLocal.has(id));
@@ -231,11 +238,14 @@ async function loadLibrary() {
       else renderQueue();
     }
     localItems = newIds;
+    $('#libPlayAllBtn').disabled = $('#libShuffleBtn').disabled = !newIds.length;
     $('#libCount').textContent = localItems.length;
     updateBadge('#libBadge', localItems.length);
     renderLibList();
     refreshLibMarks();
     if (activeTab === 'playlists' && drawer.classList.contains('open')) renderPlaylistsView();
+    if (oldLocal.size) await loadPlaylists();
+    return true;
   } catch (err) {
     console.warn('loadLibrary failed', err);
   }
@@ -254,9 +264,10 @@ function renderLibList() {
         <span class="q-row1">
           <span class="q-name">${esc(t.song_name)}</span>
           <span class="lib-act">
-            <button type="button" class="lib-btn lib-play" title="播放">${ICON_PLAY}</button>
-            <a class="lib-btn lib-save" href="${t.stream}?download=1" title="另存到浏览器下载目录" download>${ICON_DL}</a>
-            <button type="button" class="lib-btn lib-del" title="删除本地文件">${ICON_TRASH}</button>
+            <button type="button" class="lib-btn lib-play" title="播放" aria-label="播放">${ICON_PLAY}</button>
+            <button type="button" class="lib-btn lib-add" title="添加至播放列表" aria-label="添加至播放列表" aria-haspopup="dialog">${ICON_ADD}</button>
+            <a class="lib-btn lib-save" href="${t.stream}?download=1" title="另存到浏览器下载目录" aria-label="另存为" download>${ICON_DL}</a>
+            <button type="button" class="lib-btn lib-del" title="删除本地文件" aria-label="删除本地文件">${ICON_TRASH}</button>
           </span>
         </span>
         <span class="q-sub">${esc(t.singers)} · ${esc(t.source_label)}${meta ? ' · ' + esc(meta) : ''}</span>
@@ -277,6 +288,7 @@ $('#libList').addEventListener('click', async (e) => {
   const id = li.dataset.trackId;
   if (e.target.closest('.lib-save')) { e.stopPropagation(); return; }  // let the anchor download
   e.preventDefault();
+  if (e.target.closest('.lib-add')) { openPlaylistPicker(catalog.get(id)); return; }
   if (e.target.closest('.lib-del')) { await deleteLocal(id); return; }
   if (!catalog.has(id)) return;
   playLocalFromLibrary(id);
@@ -300,7 +312,7 @@ async function deleteLocal(id) {
 
 $('#libPlayAllBtn').onclick = () => playFromList('library', null);
 $('#libShuffleBtn').onclick = () => playShuffled('library');
-$('#libRefreshBtn').onclick = async () => { await loadLibrary(); toast('已刷新已下载列表'); };
+$('#libRefreshBtn').onclick = async () => { toast(await loadLibrary() ? '已刷新已下载列表' : '刷新失败，请重试'); };
 $('#libRevealBtn').onclick = async () => {
   try { const r = await fetch('/api/library/reveal', { method: 'POST' }).then(x => x.json()); if (!r.ok) toast('打开失败：' + (r.error || '')); }
   catch { toast('打开失败'); }

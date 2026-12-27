@@ -211,7 +211,7 @@ html.desktop body{grid-template-rows:var(--titlebar-h) auto auto minmax(0,1fr) v
   #appearancePanel{right:-44px}
 }
 @media(max-width:670px){
-  html{--sidebar:52px;--gutter:10px;--player-h:114px}
+  :root{--sidebar:52px;--gutter:10px;--player-h:114px}
   .topbar{padding:12px 9px;gap:2px}.search{gap:6px;padding-left:9px}.search button{padding:0 10px}
   .search input{font-size:13px}.header-btn{padding:0 6px}
   .sourcebar{gap:5px;padding-bottom:9px}.chip,#allSourcesBtn{padding:4px 6px}.chips{max-height:62px}

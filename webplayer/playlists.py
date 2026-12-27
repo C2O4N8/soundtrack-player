@@ -64,8 +64,10 @@ def _find(pid):
 
 def _locate_local(item, local_by_id, local_by_key):
     lid = item.get('localId')
-    if lid and lid in local_by_id:
-        return local_by_id[lid]
+    # Explicitly chosen files stay pinned. An online track may still use a
+    # matching download, but a different recording must not replace a local one.
+    if item.get('localOnly') or lid in local_by_id:
+        return local_by_id.get(lid)
     return local_by_key.get(_key(item.get('title'), item.get('artist')))
 
 
@@ -77,6 +79,8 @@ def _public_playlist(pl, local_by_id=None, local_by_key=None):
         pub = {k: v for k, v in it.items() if k not in ('biliRaw', 'indexRaw', 'remote', 'localId')}
         loc = _locate_local(it, local_by_id, local_by_key)
         pub['downloaded'] = bool(loc)
+        if it.get('localOnly'):
+            pub['localId'] = it['localId']
         items.append(pub)
     return {'id': pl.get('id'), 'name': pl.get('name'), 'createdAt': pl.get('createdAt'),
             'updatedAt': pl.get('updatedAt'), 'items': items}
@@ -132,6 +136,43 @@ def _descriptor_from_token(token):
     return item, None
 
 
+def _descriptor(body, by_id, by_key):
+    """Accept one opaque identifier. Never accept a client path or metadata."""
+    if ('token' in body) == ('localId' in body):
+        return None, ('请提供一个曲目标识', 400)
+    if 'localId' in body:
+        lid = body['localId']
+        if not isinstance(lid, str) or not lid:
+            return None, ('无效的本地曲目标识', 400)
+        loc = by_id.get(lid)
+        if not loc:
+            return None, ('本地文件不存在，请刷新已下载列表', 404)
+        return {
+            'id': uuid.uuid4().hex[:12], 'localId': lid, 'localOnly': True,
+            'title': loc['song_name'], 'artist': loc.get('singers', ''),
+            'album': loc.get('album', ''), 'source': loc.get('source_label') or '本地',
+            'ext': loc.get('ext', ''), 'duration': loc.get('duration', ''),
+            'fileSize': loc.get('file_size', ''), 'lossless': bool(loc.get('lossless')),
+            'addedAt': _now(),
+        }, None
+    token = body['token']
+    if not isinstance(token, str) or not token:
+        return None, ('无效的曲目标识', 400)
+    item, err = _descriptor_from_token(token)
+    if err:
+        return None, (err, 404)
+    loc = by_key.get(_key(item['title'], item['artist']))
+    if loc:
+        item['localId'] = loc['id']
+    return item, None
+
+
+def _same_track(a, b):
+    if a.get('localOnly') and b.get('localOnly'):
+        return a['localId'] == b['localId']
+    return _key(a.get('title'), a.get('artist')) == _key(b.get('title'), b.get('artist'))
+
+
 def register(app, playlists_path):
     init(playlists_path)
     bp = Blueprint('playlists_api', __name__, url_prefix='/api')
@@ -146,6 +187,8 @@ def register(app, playlists_path):
     @bp.route('/playlists', methods=['POST'])
     def api_create():
         body = request.get_json(silent=True) or {}
+        if not isinstance(body, dict):
+            return jsonify({'ok': False, 'error': '无效的播放列表'}), 400
         name = str(body.get('name') or '').strip()[:60]
         if not name:
             return jsonify({'ok': False, 'error': '播放列表名称不能为空'}), 400
@@ -153,9 +196,18 @@ def register(app, playlists_path):
             if any(pl.get('name') == name for pl in _data['playlists']):
                 return jsonify({'ok': False, 'error': '已有同名播放列表'}), 409
             pl = {'id': uuid.uuid4().hex[:12], 'name': name, 'createdAt': _now(), 'updatedAt': _now(), 'items': []}
+            # Resolve the first track before writing, so a stale selection
+            # cannot leave an empty playlist behind.
+            maps = ({}, {})
+            if 'token' in body or 'localId' in body:
+                maps = _local_maps()
+                item, err = _descriptor(body, *maps)
+                if err:
+                    return jsonify({'ok': False, 'error': err[0]}), err[1]
+                pl['items'].append(item)
             _data['playlists'].append(pl)
             _save()
-            pub = _public_playlist(pl, {}, {})
+            pub = _public_playlist(pl, *maps)
         return jsonify({'ok': True, 'playlist': pub})
 
     @bp.route('/playlists/<pid>', methods=['PATCH'])
@@ -189,24 +241,18 @@ def register(app, playlists_path):
     @bp.route('/playlists/<pid>/items', methods=['POST'])
     def api_add_item(pid):
         body = request.get_json(silent=True) or {}
-        token = body.get('token')
-        if not token:
+        if not isinstance(body, dict):
             return jsonify({'ok': False, 'error': '缺少曲目标识'}), 400
         with _lock:
             pl = _find(pid)
             if not pl:
                 return jsonify({'ok': False, 'error': '播放列表不存在'}), 404
-            item, err = _descriptor_from_token(token)
-            if err:
-                return jsonify({'ok': False, 'error': err}), 404
-            k = _key(item['title'], item['artist'])
-            if any(_key(x.get('title'), x.get('artist')) == k for x in pl['items']):
-                return jsonify({'ok': False, 'error': '这首歌已经在播放列表里了', 'duplicate': True}), 409
-            # 若已经下载过，记录本地文件引用（实际播放时仍会按标题/歌手动态匹配）
             local_by_id, local_by_key = _local_maps()
-            loc = local_by_key.get(k)
-            if loc:
-                item['localId'] = loc['id']
+            item, err = _descriptor(body, local_by_id, local_by_key)
+            if err:
+                return jsonify({'ok': False, 'error': err[0]}), err[1]
+            if any(_same_track(x, item) for x in pl['items']):
+                return jsonify({'ok': False, 'error': '这首歌已经在播放列表里了', 'duplicate': True}), 409
             pl['items'].append(item)
             pl['updatedAt'] = _now()
             _save()
@@ -274,6 +320,8 @@ def register(app, playlists_path):
             if for_download:
                 return jsonify({'downloaded': True, 'error': '这首歌已在本地曲库中'}), 409
             return redirect('/api/local/' + loc['id'], code=302)
+        if item.get('localOnly'):
+            return jsonify({'error': '原本地文件已移除，请恢复文件或移出播放列表'}), 404
         # 2) B 站索引条目：用保存的原始搜索结果重新懒解析
         raw = item.get('biliRaw')
         if isinstance(raw, dict) and raw.get('bvid'):
@@ -318,18 +366,7 @@ def register(app, playlists_path):
         local_by_id, local_by_key = _local_maps()
         loc = _locate_local(item, local_by_id, local_by_key)
         if loc:
-            try:
-                _, rel_list = None, None
-                # 读取本地旁路索引中的歌词
-                import json as _json
-                meta_path = os.path.join(os.path.dirname(_file), 'library_meta.json')
-                with open(meta_path, 'r', encoding='utf-8') as fp:
-                    data = _json.load(fp)
-                for k, v in data.items():
-                    if isinstance(v, dict) and v.get('title') == loc.get('song_name') and v.get('artist') == loc.get('singers'):
-                        return jsonify({'lyric': v.get('lyric') or ''})
-            except Exception:
-                pass
+            return jsonify({'lyric': local_library.item_lyric(loc['id'])})
         return jsonify({'lyric': ''})
 
     app.register_blueprint(bp)

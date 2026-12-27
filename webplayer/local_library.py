@@ -290,6 +290,16 @@ def list_items():
 # ---------------------------------------------------------------------------
 # routes
 # ---------------------------------------------------------------------------
+def item_lyric(item_id):
+    path = resolve_item(item_id)
+    if not path:
+        return ''
+    rel = _meta_key(path, item_id)
+    with _meta_lock:
+        info = _load_meta().get(rel) or {}
+    return info.get('lyric') or ''
+
+
 def register(app, download_dir):
     global _root, _meta_file
     _root = os.path.abspath(download_dir)
@@ -332,14 +342,7 @@ def register(app, download_dir):
 
     @bp.route('/library/<item_id>/lyric', methods=['GET'])
     def api_local_lyric(item_id):
-        path = resolve_item(item_id)
-        if not path:
-            return jsonify({'lyric': ''})
-        rel = _meta_key(path, item_id)
-        with _meta_lock:
-            data = _load_meta()
-        info = data.get(rel) or {}
-        return jsonify({'lyric': info.get('lyric') or ''})
+        return jsonify({'lyric': item_lyric(item_id)})
 
     @bp.route('/library/<item_id>', methods=['DELETE'])
     def api_library_delete(item_id):

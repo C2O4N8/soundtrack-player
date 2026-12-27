@@ -35,17 +35,24 @@
 .q-row1{display:flex;align-items:center;gap:8px;min-width:0}
 .q-row1 .q-name{flex:1;min-width:0}
 .lib-act{display:flex;gap:4px;flex-shrink:0;opacity:.72;transition:opacity .15s}
-.lib-item:hover .lib-act,.lib-item.playing .lib-act{opacity:1}
+.lib-item:is(:hover,:focus-within,.playing) .lib-act{opacity:1}
 .lib-btn{width:28px;height:28px;border-radius:8px;background:var(--ink-3);color:var(--muted);display:grid;place-items:center;transition:all .14s}
 .lib-btn:hover{background:var(--ink-4);color:var(--text)}
 .lib-btn.lib-play:hover{background:var(--grad);color:#1a1020}
+.lib-btn.lib-add{color:var(--amber);background:var(--tint)}
+.lib-btn.lib-add:hover{color:var(--on-accent);background:var(--grad)}
+.lib-btn:disabled,.mini-btn:disabled{opacity:.5;cursor:default}
 .lib-btn.lib-del:hover{color:#ff8a96}
 .pl-item .pl-item-download{color:var(--amber);background:var(--tint)}
 .pl-item-download:disabled{cursor:progress}
 .pl-item-download:disabled svg{animation:spin 1s linear infinite}
 @media(max-width:400px){
-  .pl-item{gap:6px;padding-inline:4px}
-  .pl-item .q-idx{display:none}
+  .pl-item,.lib-item{gap:6px;padding-inline:4px}
+  :is(.pl-item,.lib-item) .q-idx{display:none}
+}
+@media(pointer:coarse){
+  .lib-item .lib-btn{width:34px;height:34px}
+  .lib-item .lib-act{opacity:1}
 }
 .side-empty{color:var(--muted-2);font-size:13px;text-align:center;margin-top:36px;line-height:1.8;padding:0 20px}
 

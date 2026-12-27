@@ -114,7 +114,7 @@
         <button type="button" class="mini-btn accent" id="plNewBtn">＋ 新建播放列表</button>
       </div>
       <ul class="pl-list" id="plList"></ul>
-      <div class="side-empty" id="plEmpty">还没有播放列表。<br>点「新建播放列表」，或在搜索结果里点 ＋ 加入。</div>
+      <div class="side-empty" id="plEmpty">还没有播放列表。<br>在搜索结果或已下载中点 ＋ 即可新建并加入。</div>
     </div>
     <div id="plDetailView" hidden>
       <div class="pl-detail-head">
@@ -128,7 +128,7 @@
         <button type="button" class="mini-btn" id="plDeleteBtn">删除列表</button>
       </div>
       <ul class="q-list" id="plItemList"></ul>
-      <div class="side-empty" id="plItemEmpty">这个播放列表还是空的。<br>在搜索结果里点「加入播放列表」即可添加。</div>
+      <div class="side-empty" id="plItemEmpty">这个播放列表还是空的。<br>在搜索结果或已下载中点 ＋ 即可添加。</div>
     </div>
   </section>
 
@@ -224,6 +224,7 @@
     <div class="modal-head"><span>加入播放列表</span><button type="button" class="modal-x" data-close="plPicker" aria-label="关闭">✕</button></div>
     <div class="pl-picker-track" id="plPickerTrack"></div>
     <ul class="pl-pick-list" id="plPickList"></ul>
+    <p id="plPickError" class="pl-error" role="alert" hidden></p>
     <div class="modal-actions">
       <button type="button" class="mini-btn" data-close="plPicker">取消</button>
       <button type="button" class="mini-btn accent" id="plPickerNewBtn">＋ 新建播放列表并加入</button>
