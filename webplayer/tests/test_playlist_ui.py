@@ -22,7 +22,12 @@ def check_local(browser):
     first = p.locator('.lib-item').first
     for width in (1240, 390, 320):
         p.set_viewport_size(dict(width=width, height=780))
-        assert first.evaluate('(el) => el.scrollWidth <= el.clientWidth && el.offsetHeight === 66'), width
+        # The virtual list replaces rows on resize. Measure the current row
+        # and its container in the same animation frame.
+        p.wait_for_function("""() => {
+            const el = document.querySelector('.lib-item');
+            return el && el.scrollWidth <= el.clientWidth && el.offsetHeight === 66;
+        }""")
         assert first.locator('.lib-btn').count() == 4
     p.evaluate("queue = ['local:9']; history = ['local:8']; renderQueue()")
     first.locator('.lib-add').click()
@@ -52,6 +57,88 @@ def check_local(browser):
     p.close()
 
 
+def check_dialogs(browser):
+    p, errors = setup(browser, ROOT / 'static')
+    p.on('dialog', lambda d: (errors.append('Browser dialog: ' + d.type), d.dismiss()))
+    lists, writes = [], []
+
+    def respond(r):
+        method = r.request.method
+        if method == 'GET':
+            return r.fulfill(json={'playlists': lists})
+        data = r.request.post_data_json if method != 'DELETE' else {}
+        writes.append((method, data))
+        if method == 'DELETE':
+            lists.pop()
+            return r.fulfill(json={'ok': True})
+        if data['name'] == '重复':
+            return r.fulfill(status=409, json={'error': '已有同名播放列表'})
+        if method == 'POST':
+            items = []
+            if 'localId' in data:
+                items.append(dict(id='r', title='本地测试', artist='示例', localOnly=True,
+                                  localId=data['localId'], downloaded=True))
+            lists.append(dict(id='p' + str(len(lists)), name=data['name'], items=items))
+        else:
+            lists[-1]['name'] = data['name']
+        return r.fulfill(json={'ok': True, 'playlist': lists[-1]})
+
+    p.route('**/api/playlists', respond)
+    p.route('**/api/playlists/*', respond)
+    p.click('#openLibrary')
+    p.locator('.lib-add').first.click()
+    p.click('#plPickerNewBtn')
+    assert p.evaluate("document.activeElement.id === 'actionInput'")
+    p.keyboard.press('Escape')
+    p.wait_for_selector('#plPicker[open]')
+    assert not writes and p.evaluate("plPickerTrack.localId === '0'")
+    p.click('#plPickerNewBtn')
+    for name in ['   ', '字' * 61]:
+        p.fill('#actionInput', name)
+        assert p.is_disabled('#actionSubmit')
+    p.fill('#actionInput', '重复')
+    p.keyboard.press('Enter')
+    p.wait_for_selector('#actionError')
+    assert p.input_value('#actionInput') == '重复'
+    p.fill('#actionInput', '  周末  ')
+    p.keyboard.press('Enter')
+    p.wait_for_selector('dialog[open]', state='detached')
+    assert writes[-1] == ('POST', {'name':'周末', 'localId':'0'}) and len(writes) == 2
+    assert p.evaluate("!currentId && !queue.length && !plPickerTrack")
+    p.click('[data-tab=playlists]')
+    p.click('#plNewBtn')
+    p.fill('#actionInput', '测试列表')
+    p.click('#actionSubmit')
+    p.wait_for_selector('#plRenameBtn')
+    p.click('#plRenameBtn')
+    assert p.input_value('#actionInput') == '测试列表' and p.is_disabled('#actionSubmit')
+    p.fill('#actionInput', '  新名称 <音乐>  ')
+    p.keyboard.press('Enter')
+    p.wait_for_function("document.getElementById('plDetailName').textContent === '新名称 <音乐>'")
+    assert writes[-1] == ('PATCH', {'name': '新名称 <音乐>'})
+    for cancel in ['#actionClose', '#actionCancel', 'outside', 'escape']:
+        p.click('#plDeleteBtn')
+        assert p.evaluate("document.activeElement.id === 'actionCancel'")
+        if cancel == 'outside':
+            p.mouse.click(6, 8)
+        elif cancel == 'escape':
+            p.keyboard.press('Escape')
+        else:
+            p.click(cancel)
+        p.wait_for_selector('#actionDialog', state='hidden')
+        assert len(lists) == 2 and p.is_visible('#plRenameBtn')
+    p.click('#plDeleteBtn')
+    p.click('#actionSubmit')
+    p.wait_for_selector('#plNewBtn')
+    assert len(lists) == 1 and len(writes) == 5
+    p.click('[data-tab=library]')
+    p.locator('.lib-del').first.click()
+    p.click('#actionCancel')
+    assert p.evaluate('localItems.length === 1200')
+    assert not errors, errors
+    p.close()
+
+
 def check(browser):
     p, errors = setup(browser, ROOT / 'static')
     items = [dict(id=str(i), title='演示曲目 ' + str(i), artist='示例', downloaded=i == 1)
@@ -76,7 +163,10 @@ def check(browser):
     assert p.locator('.pl-item').count() < 60
     for width in [1240, 390, 320]:
         p.set_viewport_size(dict(width=width, height=780))
-        assert p.locator('.pl-item').first.evaluate('(el) => el.scrollWidth <= el.clientWidth && el.offsetHeight === 66')
+        p.wait_for_function("""() => {
+            const el = document.querySelector('.pl-item');
+            return el && el.scrollWidth <= el.clientWidth && el.offsetHeight === 66;
+        }""")
     first.click()
     p.wait_for_function("taskStreams.has('demo')")
     assert p.evaluate("activeTab === 'playlists' && !queue.length && !currentId")
@@ -98,7 +188,7 @@ def check(browser):
         new MessageEvent('progress',{data:JSON.stringify({status})}))""", 'done')
     p.wait_for_selector('[data-iid="0"] .pl-flag.down')
     assert p.locator('[data-iid="0"] .pl-item-download').count() == 0
-    assert p.evaluate('!playlistDownloads.size && !taskStreams.size')
+    p.wait_for_function('!playlistDownloads.size && !taskStreams.size')
     assert not errors, errors
     p.close()
 
@@ -108,5 +198,6 @@ if __name__ == '__main__':
         browser = pw.chromium.launch()
         check(browser)
         check_local(browser)
+        check_dialogs(browser)
         browser.close()
-        print('Playlist download and local picker UI PASS')
+        print('Playlist download, local picker and dialog UI PASS')

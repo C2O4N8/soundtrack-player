@@ -165,6 +165,7 @@ function trackRef(track) {
 
 async function writePlaylist(path, body, method = 'POST') {
   const res = await fetch('/api/playlists' + path, {
+    signal: AbortSignal.timeout(30000),
     method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
   }).catch(() => null);
   if (!res) throw new Error('连接失败，请稍后重试');
@@ -213,16 +214,19 @@ function openPlaylistPicker(track) {
   pickerError();
   $('#plPickerTrack').textContent = `${track.song_name} · ${track.singers}`;
   renderPickerList();
-  $('#plPicker').hidden = false;
+  $('#plPicker').showModal();
+  ($('#plPickList button:enabled') || $('#plPickerNewBtn')).focus();
   $('#plPickList').scrollTop = 0;
   loadPlaylists();
 }
 
 function closePicker() {
   if (pickerBusy) return;
-  $('#plPicker').hidden = true;
+  $('#plPicker').close();
   plPickerTrack = null;
 }
+
+bindDialogCancel($('#plPicker'), closePicker);
 
 function setPickerBusy(busy) {
   pickerBusy = busy;
@@ -249,21 +253,23 @@ $('#plPickList').addEventListener('click', async (e) => {
   closePicker();
 });
 
+function newPlaylistDialog(track = null) {
+  const names = new Set(playlists.map(p => p.name));
+  let name = '我的歌单';
+  for (let i = 2; names.has(name); i++) name = '我的歌单 ' + i;
+  return askAction({
+    title: '新建播放列表', edit: true, value: name,
+    message: track ? `将加入「${track.song_name}」` : '',
+    submit: track ? '新建并加入' : '新建',
+    save: value => createPlaylist(value, track),
+  });
+}
+
 $('#plPickerNewBtn').onclick = async () => {
   if (!plPickerTrack || pickerBusy) return;
-  const name = window.prompt('新建播放列表名称：', '我的歌单');
-  if (!name?.trim()) return;
-  setPickerBusy(true);
-  try {
-    const pl = await createPlaylist(name, plPickerTrack);
-    toast(`已新建「${pl.name}」并加入`);
-  } catch (err) {
-    pickerError(err.message);
-    return;
-  } finally {
-    setPickerBusy(false);
-  }
-  closePicker();
+  pickerError();
+  const pl = await newPlaylistDialog(plPickerTrack);
+  if (pl) { closePicker(); toast(`已新建「${pl.name}」并加入`); }
 };
 
 /* ---------------- drawer interactions ---------------- */
@@ -334,12 +340,12 @@ async function removePlaylistItem(pid, iid) {
 }
 
 $('#plNewBtn').onclick = async () => {
-  const name = window.prompt('新建播放列表名称：', '我的歌单');
-  if (!name || !name.trim()) return;
-  try {
-    const pl = await createPlaylist(name);
-    currentPlaylistId = pl.id; renderPlaylistsView(); toast(`已新建播放列表「${pl.name}」`);
-  } catch (err) { toast(err.message); }
+  const pl = await newPlaylistDialog();
+  if (pl) {
+    currentPlaylistId = pl.id;
+    renderPlaylistsView();
+    toast(`已新建播放列表「${pl.name}」`);
+  }
 };
 
 $('#plBackBtn').onclick = () => { currentPlaylistId = null; renderPlaylistsView(); };
@@ -348,34 +354,39 @@ $('#plShuffleBtn').onclick = () => { if (currentPlaylistId) shufflePlaylist(curr
 
 $('#plRenameBtn').onclick = async () => {
   const pl = findPlaylist(currentPlaylistId); if (!pl) return;
-  const name = window.prompt('重命名播放列表：', pl.name);
-  if (!name || !name.trim() || name.trim() === pl.name) return;
-  try {
-    const res = await fetch(`/api/playlists/${encodeURIComponent(pl.id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim() }) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) { toast(data.error || '重命名失败'); return; }
-    await loadPlaylists(); toast('已重命名');
-  } catch { toast('重命名失败'); }
+  const result = await askAction({
+    title: '重命名播放列表', submit: '保存', edit: true, value: pl.name, original: pl.name,
+    save: name => writePlaylist('/' + encodeURIComponent(pl.id), {name}, 'PATCH'),
+  });
+  if (result) toast(`已重命名为「${result.name}」`);
 };
 
 $('#plDeleteBtn').onclick = async () => {
   const pl = findPlaylist(currentPlaylistId); if (!pl) return;
-  if (!window.confirm(`删除播放列表「${pl.name}」？\n只删除列表，不会删除已下载的本地文件。`)) return;
-  try {
-    const res = await fetch(`/api/playlists/${encodeURIComponent(pl.id)}`, { method: 'DELETE' });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) { toast(data.error || '删除失败'); return; }
-    const prefix = `pl:${pl.id}:`;
-    const wasCurrent = currentId && currentId.startsWith(prefix);
-    queue = queue.filter(x => !x.startsWith(prefix));
-    history = history.filter(x => !x.startsWith(prefix));
-    for (const k of [...catalog.keys()]) if (k.startsWith(prefix)) catalog.delete(k);
-    currentPlaylistId = null;
-    if (wasCurrent) { if (queue.length) play(queue[0], { record: false }); else stopPlayback(); }
-    await loadPlaylists();
-    renderQueue();
-    toast('已删除播放列表');
-  } catch { toast('删除失败'); }
+  const removed = await askAction({
+    title: '删除播放列表？', message: `将删除「${pl.name}」及其中的 ${pl.items.length} 条记录，已下载的文件会保留。`,
+    submit: '删除列表', danger: true,
+    async save() {
+      const res = await fetch('/api/playlists/' + encodeURIComponent(pl.id), {method:'DELETE', signal:AbortSignal.timeout(30000)}).catch(() => null);
+      if (!res) throw new Error('连接失败，请重试');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || '删除失败，请重试');
+      return true;
+    },
+  });
+  if (!removed) return;
+  ++playlistVersion;
+  playlists = playlists.filter(p => p.id !== pl.id);
+  const prefix = `pl:${pl.id}:`;
+  const wasCurrent = currentId && currentId.startsWith(prefix);
+  queue = queue.filter(x => !x.startsWith(prefix));
+  history = history.filter(x => !x.startsWith(prefix));
+  for (const k of [...catalog.keys()]) if (k.startsWith(prefix)) catalog.delete(k);
+  currentPlaylistId = null;
+  if (wasCurrent) { if (queue.length) play(queue[0], { record: false }); else stopPlayback(); }
+  renderPlaylistsView();
+  renderQueue();
+  toast('已删除播放列表');
 };
 
 function onPlaylistsTabShown() { renderPlaylistsView(); loadPlaylists(); }

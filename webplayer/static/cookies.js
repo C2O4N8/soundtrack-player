@@ -124,7 +124,7 @@ async function saveCookieFor(sourceId, row, text) {
 async function clearCookieFor(sourceId) {
   const s = cookieSources.find(x => x.id === sourceId);
   const label = (s && s.label) || sourceId;
-  if (!window.confirm(`确定清除「${label}」已保存的 Cookie 吗？\n清除后该源恢复使用 musicdl 公开 API（可能需要重新登录才能解析受限曲目）。`)) return;
+  if (!await askAction({title:'清除登录信息？', message:`清除「${label}」的 Cookie 后，部分曲目可能需要重新登录才能播放。`, submit:'清除', danger:true})) return;
   try {
     const res = await fetch(`/api/cookies/${encodeURIComponent(sourceId)}`, { method: 'DELETE' }).then(r => r.json());
     if (!res.ok) { toast('清除失败'); return; }
@@ -170,10 +170,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.target.closest('.ck-clear')) clearCookieFor(sid);
     });
   }
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    const m = $('#cookieModal'); if (m && !m.hidden) m.hidden = true;
-  });
 });
 
 (function bindCookieEntry() {

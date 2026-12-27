@@ -173,6 +173,11 @@ def _same_track(a, b):
     return _key(a.get('title'), a.get('artist')) == _key(b.get('title'), b.get('artist'))
 
 
+def _name(body):
+    value = body.get('name') if isinstance(body, dict) else None
+    return value.strip() if isinstance(value, str) else ''
+
+
 def register(app, playlists_path):
     init(playlists_path)
     bp = Blueprint('playlists_api', __name__, url_prefix='/api')
@@ -187,11 +192,9 @@ def register(app, playlists_path):
     @bp.route('/playlists', methods=['POST'])
     def api_create():
         body = request.get_json(silent=True) or {}
-        if not isinstance(body, dict):
-            return jsonify({'ok': False, 'error': '无效的播放列表'}), 400
-        name = str(body.get('name') or '').strip()[:60]
-        if not name:
-            return jsonify({'ok': False, 'error': '播放列表名称不能为空'}), 400
+        name = _name(body)
+        if not name or len(name) > 60:
+            return jsonify({'ok': False, 'error': '请输入 1 到 60 个字的播放列表名称'}), 400
         with _lock:
             if any(pl.get('name') == name for pl in _data['playlists']):
                 return jsonify({'ok': False, 'error': '已有同名播放列表'}), 409
@@ -213,9 +216,9 @@ def register(app, playlists_path):
     @bp.route('/playlists/<pid>', methods=['PATCH'])
     def api_rename(pid):
         body = request.get_json(silent=True) or {}
-        name = str(body.get('name') or '').strip()[:60]
-        if not name:
-            return jsonify({'ok': False, 'error': '名称不能为空'}), 400
+        name = _name(body)
+        if not name or len(name) > 60:
+            return jsonify({'ok': False, 'error': '请输入 1 到 60 个字的播放列表名称'}), 400
         with _lock:
             pl = _find(pid)
             if not pl:

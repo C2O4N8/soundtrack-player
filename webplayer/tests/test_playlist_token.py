@@ -56,6 +56,10 @@ class PlaylistTest(unittest.TestCase):
             registry.add_snapshot.assert_not_called()
 
     def test_atomic_creation_and_input_validation(self):
+        for name in [None, ' ', [], '曲' * 61]:
+            self.assertEqual(self.client.post('/api/playlists', json=dict(name=name)).status_code, 400)
+            self.assertEqual(self.client.patch('/api/playlists/p', json=dict(name=name)).status_code, 400)
+        self.assertEqual(self.client.post('/api/playlists', json=['demo']).status_code, 400)
         for body, status in [({}, 400), ({'localId': []}, 400), ({'token': 1}, 400),
                              ({'localId': 'x', 'token': 't'}, 400),
                              ({'localId': '../song.mp3'}, 404), ({'localId': 'deleted'}, 404)]:

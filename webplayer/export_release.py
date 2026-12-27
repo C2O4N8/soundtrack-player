@@ -17,7 +17,7 @@ playlists.py requirements.txt resolver.py search_engine.py settings_store.py sou
 source_index.py sources_config.py updater.py native/restore_sdk.py
 """.split()
 ASSETS = """
-index.html app.js cookies.js desktop.js events.js panels.js parts.js player.js playlists.js
+index.html app.js cookies.js desktop.js dialogs.js events.js panels.js parts.js player.js playlists.js
 results.js settings.js tasks.js theme-boot.js theme.js contrast.css cookies.css desktop.css
 panels.css parts.css settings.css style.css themes.css
 """.split()

@@ -210,7 +210,7 @@ async function manualCheckUpdate(fromModal = false) {
     renderUpdateUi(st);
     if (st.updateAvailable) {
       toast(`发现新版本 v${st.latest}（当前 v${st.current}）`, 3500);
-      if (!fromModal && window.confirm(`发现 musicdl 新版本 v${st.latest}（当前 v${st.current}）。\n是否立即更新？更新完成后服务会自动重启。`)) await applyUpdate();
+      if (!fromModal && await confirmUpdate(st.latest)) await applyUpdate();
     } else toast(`已是最新版本 v${st.current}`);
   } catch { toast('检查更新失败，请检查网络连接'); refreshUpdateStatus(); }
 }
@@ -254,16 +254,18 @@ async function pollForRestart(target) {
 
 $('#updateBtn').onclick = () => manualCheckUpdate(false);
 $('#setCheckUpdateBtn').onclick = () => manualCheckUpdate(true);
-$('#setApplyUpdateBtn').onclick = () => {
-  const ver = updateStatus && updateStatus.latest ? ' v' + updateStatus.latest : '';
-  if (window.confirm(`立即更新 musicdl${ver}？\n更新期间服务会短暂重启，正在播放的曲目会中断。`)) applyUpdate();
+function confirmUpdate(version) {
+  return askAction({title:'更新 musicdl？', message:`更新到${version ? ' v' + version : '最新版'} 后服务会自动重启，当前播放将中断。`, submit:'立即更新'});
+}
+$('#setApplyUpdateBtn').onclick = async () => {
+  if (await confirmUpdate(updateStatus?.latest)) applyUpdate();
 };
 
 /* ---------------- modal close helpers ---------------- */
 $$('[data-close]').forEach(b => {
   b.onclick = () => {
     const id = b.dataset.close;
-    if (id === 'plPicker') { if (typeof closePicker === 'function') closePicker(); else $('#' + id).hidden = true; }
+    if (id === 'plPicker') closePicker();
     else if (id === 'settingsModal') closeSettings();
     else $('#' + id).hidden = true;
   };
@@ -271,13 +273,13 @@ $$('[data-close]').forEach(b => {
 $$('.modal-mask').forEach(mask => {
   mask.addEventListener('mousedown', (e) => {
     if (e.target !== mask) return;
-    if (mask.id === 'plPicker') { if (typeof closePicker === 'function') closePicker(); else mask.hidden = true; }
-    else if (mask.id === 'settingsModal') closeSettings();
+    if (mask.id === 'settingsModal') closeSettings();
     else mask.hidden = true;
   });
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  if (!$('#plPicker').hidden && typeof closePicker === 'function') closePicker();
+  if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+  const cookie = $('#cookieModal');
+  if (cookie && !cookie.hidden) { cookie.hidden = true; return; }
   if (!$('#settingsModal').hidden) closeSettings();
 });

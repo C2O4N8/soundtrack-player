@@ -6,15 +6,15 @@
 <title>声轨 · Soundtrack</title>
 <meta name="theme-color" content="#151126">
 <link rel="icon" type="image/svg+xml">
-<script src="/static/theme-boot.js?v=20261227glass6"></script>
-<link rel="stylesheet" href="/static/style.css?v=20261227glass6">
-<link rel="stylesheet" href="/static/panels.css?v=20261227glass6">
-<link rel="stylesheet" href="/static/settings.css?v=20261227glass6">
-<link rel="stylesheet" href="/static/parts.css?v=20261227glass6">
-<link rel="stylesheet" href="/static/themes.css?v=20261227glass6">
-<link rel="stylesheet" href="/static/cookies.css?v=20261227glass6">
-<link rel="stylesheet" href="/static/desktop.css?v=20261227glass6">
-<link rel="stylesheet" href="/static/contrast.css?v=20261227glass6">
+<script src="/static/theme-boot.js?v=0.2.0"></script>
+<link rel="stylesheet" href="/static/style.css?v=0.2.0">
+<link rel="stylesheet" href="/static/panels.css?v=0.2.0">
+<link rel="stylesheet" href="/static/settings.css?v=0.2.0">
+<link rel="stylesheet" href="/static/parts.css?v=0.2.0">
+<link rel="stylesheet" href="/static/themes.css?v=0.2.0">
+<link rel="stylesheet" href="/static/cookies.css?v=0.2.0">
+<link rel="stylesheet" href="/static/desktop.css?v=0.2.0">
+<link rel="stylesheet" href="/static/contrast.css?v=0.2.0">
 </head>
 <body>
 <header class="topbar">
@@ -219,9 +219,8 @@
 </footer>
 
 <!-- Playlist picker modal -->
-<div class="modal-mask" id="plPicker" hidden>
-  <div class="modal-card pl-picker-card">
-    <div class="modal-head"><span>加入播放列表</span><button type="button" class="modal-x" data-close="plPicker" aria-label="关闭">✕</button></div>
+<dialog class="modal-card pl-picker-card" id="plPicker" aria-labelledby="plPickerTitle" aria-describedby="plPickerTrack">
+    <div class="modal-head"><span id="plPickerTitle">添加至播放列表</span><button type="button" class="modal-x" data-close="plPicker" aria-label="关闭">✕</button></div>
     <div class="pl-picker-track" id="plPickerTrack"></div>
     <ul class="pl-pick-list" id="plPickList"></ul>
     <p id="plPickError" class="pl-error" role="alert" hidden></p>
@@ -229,8 +228,28 @@
       <button type="button" class="mini-btn" data-close="plPicker">取消</button>
       <button type="button" class="mini-btn accent" id="plPickerNewBtn">＋ 新建播放列表并加入</button>
     </div>
-  </div>
-</div>
+</dialog>
+
+<dialog class="modal-card action-dialog" id="actionDialog" aria-labelledby="actionTitle" aria-describedby="actionMessage">
+  <form id="actionForm" novalidate>
+    <div class="modal-head">
+      <span id="actionTitle"></span>
+      <button type="button" class="modal-x" id="actionClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="action-body">
+      <p id="actionMessage"></p>
+      <div id="actionField">
+        <label for="actionInput">播放列表名称 <span id="actionCount"></span></label>
+        <input id="actionInput" type="text" placeholder="输入播放列表名称" autocomplete="off" spellcheck="false" aria-describedby="actionError actionCount" enterkeyhint="done">
+      </div>
+      <p id="actionError" class="pl-error" role="alert" hidden></p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="mini-btn" id="actionCancel">取消</button>
+      <button type="submit" class="mini-btn" id="actionSubmit"></button>
+    </div>
+  </form>
+</dialog>
 
 <!-- Settings modal: search depth / sources / update -->
 <div class="modal-mask" id="settingsModal" hidden>
@@ -296,18 +315,19 @@
   </div>
 </div>
 <audio id="audio" crossorigin="anonymous"></audio>
-<div class="toast" id="toast"></div>
-<script src="/static/app.js?v=20261227glass6"></script>
-<script src="/static/results.js?v=20261227glass6"></script>
-<script src="/static/events.js?v=20261227glass6"></script>
-<script src="/static/player.js?v=20261227glass6"></script>
-<script src="/static/parts.js?v=20261227glass6"></script>
-<script src="/static/panels.js?v=20261227glass6"></script>
-<script src="/static/playlists.js?v=20261227glass6"></script>
-<script src="/static/theme.js?v=20261227glass6"></script>
-<script src="/static/desktop.js?v=20261227glass6"></script>
-<script src="/static/cookies.js?v=20261227glass6"></script>
-<script src="/static/settings.js?v=20261227glass6"></script>
-<script src="/static/tasks.js?v=20261227glass6"></script>
+<div class="toast" id="toast" role="status"></div>
+<script src="/static/app.js?v=0.2.0"></script>
+<script src="/static/dialogs.js?v=0.2.0"></script>
+<script src="/static/results.js?v=0.2.0"></script>
+<script src="/static/events.js?v=0.2.0"></script>
+<script src="/static/player.js?v=0.2.0"></script>
+<script src="/static/parts.js?v=0.2.0"></script>
+<script src="/static/panels.js?v=0.2.0"></script>
+<script src="/static/playlists.js?v=0.2.0"></script>
+<script src="/static/theme.js?v=0.2.0"></script>
+<script src="/static/desktop.js?v=0.2.0"></script>
+<script src="/static/cookies.js?v=0.2.0"></script>
+<script src="/static/settings.js?v=0.2.0"></script>
+<script src="/static/tasks.js?v=0.2.0"></script>
 </body>
 </html>

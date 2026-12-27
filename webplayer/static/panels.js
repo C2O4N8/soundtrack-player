@@ -296,7 +296,7 @@ $('#libList').addEventListener('click', async (e) => {
 
 async function deleteLocal(id) {
   const t = catalog.get(id); if (!t) return;
-  if (!window.confirm(`删除本地文件「${t.song_name}」？\n会从磁盘移除，无法恢复。`)) return;
+  if (!await askAction({title:'删除本地文件？', message:`「${t.song_name}」将从磁盘永久删除。引用该文件的播放列表会显示文件缺失。`, submit:'删除文件', danger:true})) return;
   try {
     const res = await fetch(`/api/library/${encodeURIComponent(t.localId)}`, { method: 'DELETE' }).then(r => r.json());
     if (!res.ok) { toast('删除失败：' + (res.error || '未知错误')); return; }
@@ -356,6 +356,7 @@ function setupMediaSession() {
 /* keyboard shortcuts                                                  */
 /* ================================================================== */
 document.addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open], .modal-mask:not([hidden])')) return;
   const el = e.target;
   const tag = el && el.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el && el.isContentEditable)) return;
@@ -365,7 +366,6 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.ctrlKey || e.metaKey) return;
-  if (document.querySelector('.modal-mask:not([hidden])')) return;
   switch (e.code) {
     case 'Slash': e.preventDefault(); $('#homeBtn').click(); break;
     case 'Space':
