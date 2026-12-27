@@ -212,6 +212,7 @@ function onChipFilterChanged(chip) {
     else if (btn.classList.contains('a-dl')) { if (typeof startDownload === 'function') startDownload(t, btn); }
     else if (btn.classList.contains('track-more')) showMobileMenu(t.song_name, [t.singers,t.source,t.duration,t.file_size].filter(Boolean).join(' · '), [
       {label:'播放', run:() => playSingle(id)},
+      {label:'添加到播放队列', run:() => enqueue(id)},
       {label:'下一首播放', run:() => playNextInsert(id)},
       {label:'下载', run:() => startDownload(t, row.querySelector('.a-dl'))},
     ]);

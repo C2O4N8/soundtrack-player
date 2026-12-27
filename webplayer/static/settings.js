@@ -94,6 +94,9 @@ function openSettings() {
   $('#setPerSourceVal').textContent = sc.perSource ?? 50;
   $('#setIndexMode').checked = settingsDraft.indexMode !== false;
   $('#setAutoUpdate').checked = settingsDraft.autoUpdate !== false;
+  $('#setAppAuto').checked = settingsDraft.appAutoUpdate !== false;
+  $('#setAppProxy').checked = !!settingsDraft.appProxy;
+  checkSoundtrack('status');
   renderSourceChecks();
   refreshDeps();
   refreshCookieSummary();
@@ -139,6 +142,8 @@ $('#settingsSaveBtn').onclick = async () => {
   if (!settingsDraft) return;
   if (!settingsDraft.enabledSources || !settingsDraft.enabledSources.length) { toast('至少需要启用一个音乐源'); return; }
   settingsDraft.downloadDir = downloadPath.value.trim();
+  settingsDraft.appAutoUpdate = $('#setAppAuto').checked;
+  settingsDraft.appProxy = $('#setAppProxy').checked;
   try {
     const res = await fetch('/api/settings', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settingsDraft),
@@ -167,17 +172,6 @@ const UPDATE_POLL_MS = 1200;
 
 function renderUpdateUi(st) {
   updateStatus = st || {};
-  const btn = $('#updateBtn'), label = $('#updateLabel');
-  if (btn && label) {
-    btn.classList.toggle('busy', !!st.checking || !!st.applying);
-    btn.classList.toggle('has-update', !!st.updateAvailable && !st.applying);
-    if (st.applying) label.textContent = '更新中…';
-    else if (st.checking) label.textContent = '检查中…';
-    else if (st.updateAvailable) label.textContent = `可更新 v${st.latest}`;
-    else if (st.current && st.current !== 'unknown') label.textContent = `v${st.current}`;
-    else label.textContent = '检查更新';
-    btn.title = `musicdl 当前 ${st.current || '-'} · 最新 ${st.latest || '-'}` + (st.lastResult ? ' · ' + st.lastResult : '') + '（点击检查更新）';
-  }
   const cur = $('#setCurVer'); if (cur) cur.textContent = st.current || '-';
   const lat = $('#setLatestVer'); if (lat) lat.textContent = st.latest || '-';
   const msg = $('#setUpdateMsg'); if (msg) msg.textContent = st.lastResult || '';
@@ -252,7 +246,35 @@ async function pollForRestart(target) {
   updatePollTimer = setTimeout(tick, UPDATE_POLL_MS);
 }
 
-$('#updateBtn').onclick = () => manualCheckUpdate(false);
+let appUpdateTimer;
+async function checkSoundtrack(kind) {
+  clearTimeout(appUpdateTimer);
+  const msg = $('#appUpdateMsg'), label = $('#updateLabel');
+  const manual = kind !== 'status';
+  $('#checkApp').disabled = $('#getApp').disabled = true;
+  if (manual) msg.textContent = kind === 'download' ? '正在下载并校验…' : '正在检查声轨版本…';
+  try {
+    const opts = manual ? {method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({download:kind === 'download',proxy:$('#setAppProxy').checked})} : {cache:'no-store'};
+    const res = await fetch('/api/app-update/' + (manual ? 'check' : 'status'), opts);
+    const st = await res.json();
+    if (!st.current) throw new Error();
+    label.textContent = st.available ? '有新版' : 'v' + st.current;
+    $('#appVersion').textContent = 'v' + st.current;
+    msg.textContent = st.message || '';
+    $('#getApp').hidden = !st.available;
+    if (st.busy) appUpdateTimer = setTimeout(() => checkSoundtrack('status'), 1600);
+  } catch { msg.textContent = '暂时无法获取声轨版本'; }
+  finally { $('#checkApp').disabled = $('#getApp').disabled = false; }
+}
+$('#updateBtn').onclick = () => {
+  openSettings();
+  $('#checkApp').scrollIntoView({block:'center'});
+  checkSoundtrack('check');
+};
+$('#checkApp').onclick = () => checkSoundtrack('check');
+$('#getApp').onclick = () => checkSoundtrack('download');
+checkSoundtrack('status');
 $('#setCheckUpdateBtn').onclick = () => manualCheckUpdate(true);
 function confirmUpdate(version) {
   return askAction({title:'更新 musicdl？', message:`更新到${version ? ' v' + version : '最新版'} 后服务会自动重启，当前播放将中断。`, submit:'立即更新'});

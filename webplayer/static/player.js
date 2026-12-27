@@ -9,7 +9,7 @@ function shuffleArray(a) {
 }
 
 function playFromList(listName, id) {
-  const srcIds = listName === 'results' ? visibleResultIds() : localItems;
+  const srcIds = listName === 'results' ? visibleResultIds() : folderItems();
   const ids = srcIds.filter(x => catalog.has(x));
   if (!ids.length) { toast('列表为空'); return; }
   if (id && !ids.includes(id)) id = null;
@@ -27,7 +27,7 @@ function playSingle(id) {
 }
 
 function playShuffled(listName) {
-  const srcIds = listName === 'results' ? visibleResultIds() : localItems;
+  const srcIds = listName === 'results' ? visibleResultIds() : folderItems();
   const ids = srcIds.filter(x => catalog.has(x));
   if (!ids.length) { toast('列表为空'); return; }
   setMode('shuffle', true);
@@ -91,6 +91,14 @@ $('#playAllBtn').onclick = () => playFromList('results', null);
 $('#shuffleAllBtn').onclick = () => playShuffled('results');
 
 /* 下一首播放：只插入临时播放队列（紧跟当前播放曲目之后），不写入任何播放列表 */
+function enqueue(id) {
+  if (!catalog.has(id)) return;
+  if (queue.includes(id)) { toast('已在播放队列中'); return; }
+  queue.push(id);
+  renderQueue();
+  toast('已添加到播放队列');
+}
+
 function playNextInsert(id) {
   const t = catalog.get(id);
   if (!t) { toast('曲目已不存在'); return; }
@@ -103,6 +111,7 @@ function playNextInsert(id) {
     pos = cur >= 0 ? cur + 1 : 0;
   }
   queue.splice(pos, 0, id);
+  if (mode === 'one' || mode === 'shuffle') setMode('list', true);
   renderQueue();
   syncPlayingRows();
   toast(existed ? `已把「${t.song_name}」移到下一首` : `已加入下一首播放：「${t.song_name}」`, 3000);

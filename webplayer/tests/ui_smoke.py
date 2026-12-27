@@ -132,9 +132,12 @@ if __name__ == '__main__':
         p.click('#openLibrary')
         p.wait_for_selector('#libList li')
         assert p.locator('#libList li').count() < 60
+        p.click('#libPlayAllBtn')
+        assert p.evaluate('queue.length') == 1200
         p.evaluate("()=>{const el=document.querySelector('[data-pane=library]');el.scrollTop=el.scrollHeight}")
         p.wait_for_timeout(180)
         assert p.locator('#libList li').last.get_attribute('data-track-id') == 'local:1199'
+        p.locator('#libList li').last.hover()
         p.locator('#libList li').last.locator('.lib-play').click()
         p.wait_for_function('audio.readyState>=2 && !audio.paused')
         print('queue', p.evaluate('queue.length'), 'hidden rows', p.locator('#queueList li').count())

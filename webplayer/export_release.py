@@ -12,12 +12,12 @@ OUT = APP / "dist"
 ROOT_FILES = "musicdl-desktop.cmd musicdl-web.cmd".split()
 DOCS = "setup.cmd README.md README.zh-CN.md SECURITY.md".split()
 RUNTIME = """
-app.py bili_index.py cookie_store.py deps.py desktop.py download_paths.py local_library.py
+app.py app_update.py bili_index.py cookie_store.py deps.py desktop.py download_paths.py local_library.py
 playlists.py requirements.txt resolver.py search_engine.py settings_store.py source_generic.py
 source_index.py sources_config.py updater.py native/restore_sdk.py
 """.split()
 ASSETS = """
-index.html app.js cookies.js desktop.js dialogs.js events.js panels.js parts.js player.js playlists.js
+index.html app.js cookies.js desktop.js dialogs.js events.js folders.js panels.js parts.js player.js playlists.js
 results.js settings.js tasks.js theme-boot.js theme.js contrast.css cookies.css desktop.css
 mobile.css panels.css parts.css settings.css style.css themes.css
 """.split()

@@ -143,6 +143,11 @@
       <button type="button" class="mini-btn compact-only" id="libMoreBtn" aria-haspopup="dialog">更多</button>
     </div>
     <div class="lib-location"><div class="lib-dir" id="libDir"></div><button type="button" class="mini-btn" id="libChangeDir">更改位置</button></div>
+    <div class="folder-bar">
+      <select id="libFolder" aria-label="筛选虚拟文件夹"></select>
+      <button type="button" class="mini-btn" id="folderNew" title="仅整理曲目，不移动磁盘文件">＋ 新建文件夹</button>
+      <button type="button" class="mini-btn" id="folderManage" hidden>管理</button>
+    </div>
     <ul class="q-list lib-list" id="libList"></ul>
     <div class="side-empty" id="libEmpty">还没有下载的歌曲。<br>在搜索结果里点 ⭳ 下载，完成后会出现在这里。</div>
   </section>
@@ -180,7 +185,7 @@
   </button>
   <div class="nav-bottom">
     <button type="button" id="cookieBtn" class="nav-item" title="账号与 Cookie 管理"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2c0-3 3.5-5 8-5s8 2 8 5v2"/></svg><span>账号管理</span></button>
-    <button type="button" id="updateBtn" class="nav-item" title="检查 musicdl 更新" aria-label="检查 musicdl 更新"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg><span>musicdl <span id="updateLabel">检查更新</span></span></button>
+    <button type="button" id="updateBtn" class="nav-item" title="检查声轨软件更新" aria-label="检查声轨软件更新"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg><span>声轨 <span id="updateLabel">v0.2.0</span></span></button>
   </div>
 </nav>
 
@@ -280,7 +285,7 @@
       <section class="set-sec">
         <h3>音乐源 <small>勾选后可在搜索页继续筛选</small></h3>
         <div class="set-src-actions">
-          <button type="button" class="mini-btn" id="setSrcDefault">默认 10 源</button>
+          <button type="button" class="mini-btn" id="setSrcDefault">恢复默认（仅 B 站）</button>
           <button type="button" class="mini-btn" id="setSrcAll">全选</button>
           <button type="button" class="mini-btn" id="setSrcNone">全不选</button>
           <span class="set-src-count" id="setSrcCount"></span>
@@ -301,10 +306,18 @@
         <div class="set-hint">程序会在系统 PATH 和项目的 tools\bin 目录中查找工具。依赖自检仅用于检查本机是否安装了 musicdl 上游可能用到的通用工具；请使用本人合法账号与平台授权的方式，遵守各平台服务条款及 musicdl 上游说明。安装新工具后重启服务生效。</div>
       </section>
       <section class="set-sec">
-        <h3>musicdl 版本与更新</h3>
+        <h3>声轨软件更新 <small id="appVersion">v0.2.0</small></h3>
+        <label class="set-check"><input type="checkbox" id="setAppAuto">启动时自动检查并下载新版，下次打开时覆盖更新</label>
+        <label class="set-check"><input type="checkbox" id="setAppProxy">通过 gh-proxy.com 加速安装包下载</label>
+        <div class="set-hint">版本和校验值来自 GitHub Releases。保留下载、歌单、账号和设置。</div>
+        <div class="set-update-msg" id="appUpdateMsg" role="status"></div>
+        <div class="set-update-actions"><button class="mini-btn" type="button" id="checkApp">检查声轨更新</button><button class="mini-btn accent" type="button" id="getApp" hidden>下载更新</button></div>
+      </section>
+      <section class="set-sec">
+        <h3>musicdl 解析组件 <small>只更新底层音源解析器，不更新声轨软件</small></h3>
         <div class="set-ver">当前 <b id="setCurVer">-</b> · 最新 <b id="setLatestVer">-</b></div>
         <div class="set-update-msg" id="setUpdateMsg"></div>
-        <label class="set-check"><input type="checkbox" id="setAutoUpdate" checked> <span>每次启动时自动检查 PyPI 最新版；有更新自动升级并重启服务</span></label>
+        <label class="set-check"><input type="checkbox" id="setAutoUpdate" checked> <span>启动时从 PyPI 自动更新 musicdl 组件并重启服务</span></label>
         <div class="set-update-actions">
           <button type="button" class="mini-btn" id="setCheckUpdateBtn">检查更新</button>
           <button type="button" class="mini-btn accent" id="setApplyUpdateBtn" hidden>立即更新到最新版</button>
@@ -331,6 +344,7 @@
 <script src="/static/player.js?v=0.2.0"></script>
 <script src="/static/parts.js?v=0.2.0"></script>
 <script src="/static/panels.js?v=0.2.0"></script>
+<script src="/static/folders.js?v=0.2.0"></script>
 <script src="/static/playlists.js?v=0.2.0"></script>
 <script src="/static/theme.js?v=0.2.0"></script>
 <script src="/static/desktop.js?v=0.2.0"></script>

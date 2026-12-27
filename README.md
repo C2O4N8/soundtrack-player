@@ -4,6 +4,12 @@
 
 > **About the original author**: musicdl is developed and maintained by **CharlesPikachu**. All search, audio parsing, platform API integrations and related tooling belong to musicdl and its contributors. This project only adds a local Web/desktop UI, player, downloads, library, playlists and Bilibili multi-part interactions on top of it. It is **not an official musicdl project and has no affiliation with or endorsement from the original author**. Please support and refer to the [upstream repository](https://github.com/CharlesPikachu/musicdl) first; we respect upstream design and try to follow its updates.
 
+## Soundtrack v0.2.0
+
+Hover or focus a download to queue it, play it next, add it to a playlist or organize it in a virtual folder. Folder membership is local to this profile. Only Bilibili is enabled by default. Soundtrack release updates and musicdl engine updates have separate controls. The installed Windows version verifies the GitHub asset digest before applying a staged update at next launch. Source checkouts use Git.
+
+Install Soundtrack-Android.apk on Android 8 or later. Native local playback, audio or folder import, playlists, virtual folders, queue controls and background playback work independently. Bilibili opens in the official app or browser. The desktop Python engine is not bundled. Android requires confirmation to install updates.
+
 ## Windows setup
 
 1. Extract the entire archive into a writable local folder. Use 64-bit Python 3.13 and the Microsoft Edge WebView2 Runtime for desktop mode.
@@ -30,7 +36,7 @@ Zero-framework vanilla JS (no React/Vue/build chain); the desktop shell reuses s
 ## Features
 
 - **Index search + background resolving**: quick index metadata; SSE updates of format/size/state; clicking an unresolved track prioritises it; retries; auto-skip stops after 3 consecutive failures. Single-row play adds only that track to the queue; Play All / Shuffle are bulk actions.
-- **Multiple sources**: toggle musicdl sources in settings; 10 common sources enabled by default. Index-capable sources are marked in settings and controlled by the global “use index search” switch; one unified per-source limit slider (5–200).
+- **Multiple sources**: toggle musicdl sources in settings; only Bilibili enabled by default. Index-capable sources are marked in settings and controlled by the global “use index search” switch; one unified per-source limit slider (5–200).
 - **Filter memory**: active source chips persist in localStorage.
 - **Appearance** offers six palettes (Aurora, Noir, Ivory, Ocean, Forest and Sunset). The Glass switch preserves the selected palette. The old Glass preset migrates to Ivory with Glass enabled. Press `/` to focus search.
 - **Optional account login / Cookie manager**: sidebar **Account management** or Settings → Cookie lists every available source. **By default no cookies are stored and only musicdl's public interfaces are used.** You may open a source's official login page and save your own lawfully obtained cookies per source (Cookie header, JSON object or Netscape cookies.txt). Full values are never echoed back (only names/count/update time) and can be cleared anytime. See [SECURITY.md](SECURITY.md).

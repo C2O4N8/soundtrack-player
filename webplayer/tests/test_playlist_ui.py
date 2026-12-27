@@ -28,7 +28,7 @@ def check_local(browser):
             const el = document.querySelector('.lib-item');
             return el && el.scrollWidth <= el.clientWidth && el.offsetHeight === 66;
         }""")
-        assert first.locator('.lib-btn').count() == 4
+        assert first.locator('.lib-btn').count() == 7
     p.evaluate("queue = ['local:9']; history = ['local:8']; renderQueue()")
     first.locator('.lib-add').click()
     p.wait_for_selector('.pl-pick-row[data-pid=p]')
@@ -93,6 +93,7 @@ def check_dialogs(browser):
     p.route('**/api/playlists', respond)
     p.route('**/api/playlists/*', respond)
     p.click('#openLibrary')
+    p.locator('.lib-item').first.hover()
     p.locator('.lib-add').first.click()
     p.click('#plPickerNewBtn')
     assert p.evaluate("document.activeElement.id === 'actionInput'")
@@ -139,6 +140,7 @@ def check_dialogs(browser):
     p.wait_for_selector('#plNewBtn')
     assert len(lists) == 1 and len(writes) == 5
     p.click('[data-tab=library]')
+    p.locator('.lib-item').first.hover()
     p.locator('.lib-del').first.click()
     p.click('#actionCancel')
     assert p.evaluate('localItems.length === 1200')

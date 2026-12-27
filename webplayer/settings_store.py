@@ -12,17 +12,14 @@ from flask import Blueprint, jsonify, request
 from download_paths import checked_dir
 from sources_config import SUPPORTED_SOURCES, SOURCE_ORDER
 
-# 默认只启用这 10 个源（其余 42 个仍保留在设置里，可随时勾选启用）。
-DEFAULT_ENABLED = [
-    'QQMusicClient', 'KugouMusicClient', 'SodaMusicClient', 'NeteaseMusicClient',
-    'BilibiliMusicClient', 'YouTubeMusicClient', 'AppleMusicClient',
-    'XimalayaMusicClient', 'LRTSMusicClient', 'QingtingMusicClient',
-]
+DEFAULT_ENABLED = ['BilibiliMusicClient']
 DEFAULT_SETTINGS = {
     'enabledSources': list(DEFAULT_ENABLED),
     'search': {'timeout': 50, 'perSource': 50},
     'indexMode': True,
     'autoUpdate': True,
+    'appAutoUpdate': True,
+    'appProxy': False,
     'downloadDir': '',
 }
 
@@ -64,6 +61,9 @@ def _normalize(raw, base=None):
         out['indexMode'] = raw['indexMode']
     if isinstance(raw.get('autoUpdate'), bool):
         out['autoUpdate'] = raw['autoUpdate']
+    for key in ('appAutoUpdate', 'appProxy'):
+        if isinstance(raw.get(key), bool):
+            out[key] = raw[key]
     return out
 
 

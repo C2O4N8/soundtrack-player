@@ -46,3 +46,13 @@ screenshot.png
 *.dff
 *.wv
 *.alac
+android/build/
+android/local.properties
+*.apk
+*.idsig
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.dpapi
+.soundtrack-update/

@@ -15,6 +15,11 @@ import threading
 import tempfile
 import webbrowser
 
+import app_update
+if __name__ == '__main__' and app_update.apply_pending():
+    import sys
+    os.execv(sys.executable, [sys.executable, '-X', 'utf8', *sys.argv])
+
 import requests
 from flask import Flask, Response, jsonify, request, send_from_directory, stream_with_context
 
@@ -140,6 +145,7 @@ local_library.register(app, DOWNLOAD_DIR)
 settings_store.register(app, os.path.join(HERE, 'settings.json'))
 playlists.register(app, os.path.join(HERE, 'playlists.json'))
 updater.register(app, settings_store.get)
+app_update.register(app, settings_store.get)
 deps.register(app)
 requests.packages.urllib3.disable_warnings()
 
@@ -532,5 +538,6 @@ if __name__ == '__main__':
             pass
     port = _resolve_port()
     updater.start_auto_check(settings_store.get)
+    app_update.auto(settings_store.get())
     print(f'\n  🎵  Music player running at  http://127.0.0.1:{port}\n')
     app.run(host='127.0.0.1', port=port, threaded=True, debug=False)

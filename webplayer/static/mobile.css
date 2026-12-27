@@ -1,5 +1,15 @@
 /* Independent of the desktop palette and the optional glass surface. */
 html .compact-only { display: none }
+.folder-bar{display:flex;gap:8px;padding:0 2px 6px;align-items:center}
+#libFolder{flex:1;min-width:0;max-width:100%;border-radius:9px;padding:6px 8px;color:var(--text);background:var(--ink-3);border:1px solid var(--line);font:13px var(--font-b)}
+.folder-bar button{white-space:nowrap}
+#mobileMenuActions :is(a,button){overflow-wrap:anywhere;text-align:left}
+@media(hover:hover) and (pointer:fine) and (min-width:671px){
+  .lib-item:not(:hover,:focus-within) .lib-act,.row:not(:hover,:focus-within) .r-act{opacity:0;pointer-events:none}
+  .lib-item:not(:hover,:focus-within) .lib-act{position:absolute;right:10px}
+  .lib-item{position:relative}
+  .row:focus-within .r-act{opacity:1}
+}
 #mobileMenu { width:min(420px,100%) }
 #mobileMenuTitle, #mobileMenuSub { overflow-wrap:anywhere; min-width:0 }
 #mobileMenuClose { flex:none }
@@ -56,7 +66,7 @@ html .compact-only { display: none }
   .row { grid-template-columns:40px minmax(0,1fr) 86px; gap:10px; padding-inline:6px; cursor:pointer }
   .r-cover { width:40px; height:40px }
   .r-act, .lib-item .lib-act { gap:2px; opacity:1 }
-  .r-act :is(.a-play,.a-next,.a-dl), .lib-item :is(.lib-play,.lib-save,.lib-del),
+  .r-act :is(.a-play,.a-next,.a-dl), .lib-item :is(.lib-play,.lib-save,.lib-del,.lib-next,.lib-folder,.lib-queue),
   #libRefreshBtn, #libRevealBtn, .lib-location, #plRenameBtn, #plDeleteBtn { display:none }
   html .compact-only { display:inline-grid; place-items:center }
   html .track-more, .r-act .a-add, .lib-item .lib-add {

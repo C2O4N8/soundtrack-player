@@ -111,6 +111,8 @@ const askAction = (() => {
     $('#actionMessage').textContent = options.message || '';
     $('#actionMessage').hidden = !options.message;
     $('#actionField').hidden = !options.edit;
+    $('#actionField label').firstChild.textContent = (options.field || '播放列表名称') + ' ';
+    input.placeholder = '输入' + (options.field || '播放列表名称');
     input.disabled = !options.edit;
     input.value = options.value || '';
     submit.className = 'mini-btn ' + (options.danger ? 'danger' : 'accent');

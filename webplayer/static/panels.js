@@ -254,8 +254,11 @@ async function loadLibrary() {
 function renderLibList() {
   if (!drawer.classList.contains('open') || activeTab !== 'library') return;
   const list = $('#libList');
-  $('#libEmpty').hidden = localItems.length > 0;
-  renderDrawerRows(list, localItems, id => {
+  const ids = folderItems();
+  $('#libEmpty').hidden = ids.length > 0;
+  $('#libEmpty').textContent = localItems.length ? '这个文件夹里还没有歌曲。用曲目旁的文件夹按钮整理。' : '还没有下载的歌曲。';
+  $('#libPlayAllBtn').disabled = $('#libShuffleBtn').disabled = !ids.length;
+  renderDrawerRows(list, ids, id => {
     const t = catalog.get(id); if (!t) return '';
     const meta = [t.ext && t.ext.toUpperCase(), t.file_size, t.duration].filter(Boolean).join(' · ');
     return `<li class="q-item lib-item${id === currentId ? ' playing' : ''}" data-track-id="${esc(id)}" title="${esc(t.song_name)}">
@@ -266,6 +269,9 @@ function renderLibList() {
           <span class="lib-act">
             <button type="button" class="lib-btn lib-play" title="播放" aria-label="播放">${ICON_PLAY}</button>
             <button type="button" class="lib-btn lib-add" title="添加至播放列表" aria-label="添加至播放列表" aria-haspopup="dialog">${ICON_ADD}</button>
+            <button type="button" class="lib-btn lib-queue" title="添加到播放队列" aria-label="添加到播放队列">${SVG('<path d="M3 5h17M3 11h9M3 17h7M18 11v10M13 16h10"/>')}</button>
+            <button type="button" class="lib-btn lib-next" title="下一首播放" aria-label="下一首播放">${ICON_PLAY_NEXT}</button>
+            <button type="button" class="lib-btn lib-folder" title="移到虚拟文件夹" aria-label="移到虚拟文件夹">${SVG('<path d="M3 6h7l2 2h9v12H3z"/>')}</button>
             <a class="lib-btn lib-save" href="${t.stream}?download=1" title="另存到浏览器下载目录" aria-label="另存为" download>${ICON_DL}</a>
             <button type="button" class="lib-btn lib-del" title="删除本地文件" aria-label="删除本地文件">${ICON_TRASH}</button>
             <button type="button" class="compact-only track-more" aria-label="更多操作" aria-haspopup="dialog">${ICON_MORE}</button>
@@ -278,10 +284,7 @@ function renderLibList() {
 }
 
 function playLocalFromLibrary(id) {
-  queue = localItems.slice();
-  history = [];
-  renderQueue();
-  play(id);
+  playSingle(id);
 }
 
 $('#libList').addEventListener('click', async (e) => {
@@ -290,11 +293,16 @@ $('#libList').addEventListener('click', async (e) => {
   if (e.target.closest('.lib-save')) { e.stopPropagation(); return; }  // let the anchor download
   e.preventDefault();
   if (e.target.closest('.lib-add')) { openPlaylistPicker(catalog.get(id)); return; }
+  if (e.target.closest('.lib-queue')) { enqueue(id); return; }
+  if (e.target.closest('.lib-next')) { playNextInsert(id); return; }
+  if (e.target.closest('.lib-folder')) { moveToFolder(id); return; }
   if (e.target.closest('.track-more')) {
     const t = catalog.get(id);
     if (t) showMobileMenu(t.song_name, [t.singers, t.ext.toUpperCase(), t.file_size, t.duration].filter(Boolean).join(' · '), [
       {label:'播放', run:() => playLocalFromLibrary(id)},
+      {label:'添加到播放队列', run:() => enqueue(id)},
       {label:'下一首播放', run:() => playNextInsert(id)},
+      {label:'移到文件夹', run:() => moveToFolder(id)},
       {label:'另存为', href:t.stream + '?download=1'},
       {label:'删除本地文件', danger:true, run:() => deleteLocal(id)},
     ]);

@@ -90,6 +90,9 @@ def main():
     url = f'http://127.0.0.1:{port}/?desktop=1'
     proc = None
     if not healthy(port):
+        import app_update
+        if app_update.apply_pending():
+            os.execv(sys.executable, [sys.executable, '-X', 'utf8', __file__])
         env = os.environ.copy()
         tools = os.path.join(os.path.dirname(HERE), 'tools', 'bin')
         if os.path.isdir(tools):
