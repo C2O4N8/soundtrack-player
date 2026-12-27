@@ -46,7 +46,17 @@ def export(name, files):
             for arc, path in sorted(files.items()):
                 if path.is_symlink() or not path.is_file():
                     raise ValueError(f"Missing or linked file: {path}")
-                z.write(path, arc)
+                if arc == "README.md":
+                    # Keep the Windows package small and compatible with older updaters.
+                    # The screenshots and mobile guide live in the full GitHub repository.
+                    repo = "C2O4N8/soundtrack-player"
+                    page = path.read_text(encoding="utf-8").replace(
+                        "docs/images/", f"https://raw.githubusercontent.com/{repo}/main/docs/images/")
+                    for guide in ("docs/README.en.md", "android/README.md"):
+                        page = page.replace(f'href="{guide}"', f'href="https://github.com/{repo}/blob/main/{guide}"')
+                    z.writestr(arc, page.encode("utf-8"))
+                else:
+                    z.write(path, arc)
         with ZipFile(temp) as z:
             assert not z.testzip() and sorted(z.namelist()) == sorted(files)
         temp.replace(out)

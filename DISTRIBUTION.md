@@ -15,7 +15,7 @@
 
 外观、筛选等偏好在当前本机地址的 localStorage 中，换端口会使用另一份偏好。六套配色共用同一图形。磨砂是独立开关。EXE 的静态文件图标是星夜紫，运行中的窗口与音频会话采用选定配色。系统固定快捷方式或部分音量面板可能沿用缓存。
 
-## 朋友试用
+## Windows 试用
 
 只发 `Soundtrack-Windows-x64.zip`。它包含根目录 `Soundtrack.exe`、启动脚本、在线安装脚本、Python 业务代码、网页与图标、已编译的原生窗口和说明。首次使用仍需先运行 `setup.cmd` 安装依赖，不能只取其中的 EXE。
 
@@ -26,7 +26,11 @@
 
 ## GitHub 源码
 
-把 `Soundtrack-source.zip` 解压到新的空目录。以解压后包含 `README.md`、`.gitignore`、`setup.cmd` 和 `webplayer/` 的目录作为仓库根。源码版包含原生源码、启动器源码、构建脚本、生成图标的脚本、SVG 和 ICO、自动化测试和导出脚本。`setup.cmd` 会在本地编译原生窗口。源码树中不带 EXE 和 DLL。
+完整源码由 GitHub 按版本标签提供，包含 `webplayer/`、`android/` 和 `docs/`。桌面导出脚本生成的 `Soundtrack-source.zip` 仅用于 Windows 源码交付，其中包含原生窗口和启动器源码、构建脚本、图标及测试。`setup.cmd` 会在本地编译原生窗口。两份桌面 ZIP 内的首页截图和移动端文档链接指向 GitHub，图片文件只提交到完整源码仓库。
+
+## Android 发布
+
+按仓库的 `android/README.md` 构建签名 APK，沿用旧版签名，递增 versionCode。仅上传校验通过的 `Soundtrack-Android.apk` 和 `Soundtrack-Windows-x64.zip`。密钥、密码文件、测试音频和本地构建目录留在仓库外。APK 内含独立的 Java 解析器，不打包桌面 Python 依赖。
 
 首次公开前逐项检查待提交清单、署名、素材来源和项目自己的 LICENSE。当前没有为本项目代选许可证。安装基线为 musicdl 2.14.2，其随包声明为 Copyright (c) 2018–2026 CharlesPikachu，许可为 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)。保留上游说明，另行核对拟发布代码的授权范围。若后续新增 LICENSE 等文件，请同步加入导出清单。
 

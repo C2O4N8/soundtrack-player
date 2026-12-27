@@ -1,89 +1,70 @@
-# Soundtrack · 声轨
+<p align="center">
+  <img src="webplayer/static/soundtrack.svg" width="88" height="88" alt="声轨图标">
+</p>
 
-**Soundtrack (声轨)** is a local third-party music player front-end (standalone desktop window / browser UI) built on top of the upstream project [musicdl](https://github.com/CharlesPikachu/musicdl).
+<h1 align="center">声轨 · Soundtrack</h1>
 
-> **About the original author**: musicdl is developed and maintained by **CharlesPikachu**. All search, audio parsing, platform API integrations and related tooling belong to musicdl and its contributors. This project only adds a local Web/desktop UI, player, downloads, library, playlists and Bilibili multi-part interactions on top of it. It is **not an official musicdl project and has no affiliation with or endorsement from the original author**. Please support and refer to the [upstream repository](https://github.com/CharlesPikachu/musicdl) first; we respect upstream design and try to follow its updates.
+<p align="center">在电脑和手机上搜索声音，把在线收藏和本地音乐放进同一张歌单。</p>
 
-## Soundtrack v0.2.0
+<p align="center">
+  <a href="https://github.com/C2O4N8/soundtrack-player/releases/latest/download/Soundtrack-Windows-x64.zip"><strong>下载 Windows x64</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/C2O4N8/soundtrack-player/releases/latest/download/Soundtrack-Android.apk"><strong>下载 Android APK</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/C2O4N8/soundtrack-player/releases/latest">更新记录</a>
+</p>
+<p align="center">
+  <a href="README.zh-CN.md">使用指南</a>　<a href="android/README.md">Android 构建</a>　<a href="docs/README.en.md">English</a>
+</p>
 
-Hover or focus a download to queue it, play it next, add it to a playlist or organize it in a virtual folder. Folder membership is local to this profile. Only Bilibili is enabled by default. Soundtrack release updates and musicdl engine updates have separate controls. The installed Windows version verifies the GitHub asset digest before applying a staged update at next launch. Source checkouts use Git.
+![Windows 桌面版，多音源搜索、曲目操作与底部播放栏](docs/images/windows-search.png)
 
-Install Soundtrack-Android.apk on Android 8 or later. Native local playback, audio or folder import, playlists, virtual folders, queue controls and background playback work independently. Bilibili opens in the official app or browser. The desktop Python engine is not bundled. Android requires confirmation to install updates.
+## Windows
 
-## Windows setup
+按 <kbd>/</kbd> 开始搜索。第一次打开时只启用 B 站，点搜索框下的 **＋ 选音源**，按名称查找其他站点，勾选后保存。点播只把选中的一首放进队列，多 P 视频还可以展开单独选集。
 
-1. Extract the entire archive into a writable local folder. Use 64-bit Python 3.13 and the Microsoft Edge WebView2 Runtime for desktop mode.
-2. Run `setup.cmd` with internet access. It creates a local `.venv`, installs Python dependencies, restores the verified WebView2 SDK and builds the native host if missing.
-3. Open `Soundtrack.exe` from the extracted Windows package, run `musicdl-desktop.cmd`, or use `musicdl-web.cmd` and open the local URL printed by the server.
-4. Choose an existing folder in Settings to change the destination of new downloads. Existing files stay in place. The arrow next to an online playlist entry saves content you are authorized to download.
+| 想做什么 | 怎么操作 |
+| --- | --- |
+| 调整歌单次序 | 在「播放列表」拖动左侧三横线，松开保存。单击可选上移、下移或移到两端。 |
+| 用键盘排序 | 聚焦三横线后按 <kbd>↑</kbd>、<kbd>↓</kbd>、<kbd>Home</kbd> 或 <kbd>End</kbd>。拖动中按 <kbd>Esc</kbd> 取消。 |
+| 安排下一首 | 在搜索结果或「已下载」悬停曲目，选择下一首播放、加入队列或加歌单。 |
+| 整理下载 | 在「已下载」新建虚拟文件夹，按场景分类，原文件留在原处。 |
+| 换个样子 | 在「外观」挑选六套配色之一，磨砂玻璃可以单独开关。 |
 
-Initial setup installs musicdl 2.14.2, distributed under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/), Copyright (c) 2018–2026 CharlesPikachu. Automatic upstream updates can be turned off in Settings. Some sources require additional external tools. Keep the local settings, cookies, playlists and downloads private.
+<details>
+<summary>查看拖动歌单时的界面</summary>
 
-Use **+** next to a download to add it to an existing or new playlist. This leaves playback and the queue untouched. Playlists reference the selected file, skip missing files and keep the audio when you remove an entry or delete a playlist.
+![拖动沿海公路歌单的三横线调整位置](docs/images/windows-playlists.png)
 
-## Low-memory / low-render architecture
+</details>
 
-Zero-framework vanilla JS (no React/Vue/build chain); the desktop shell reuses system WebView2.
+## Android
 
-- Search results, the queue, library and playlist details use a sliding window with overscan. Scrolling releases offscreen elements while retaining the playback order. Search and resolution events share a frame budget.
-- The spectrum stops on pause, when hidden or when reduced motion is enabled. Lyrics load when opened. The launcher defaults to software rendering to reduce GPU memory. Set `SOUNDTRACK_SOFTWARE_RENDERING=0` before launching to let WebView2 choose acceleration.
-- **Bilibili parts on demand**: only **24 part cards** are rendered at once with a Load more button; collapse destroys card DOM; one panel open at a time; parts metadata cache capped at 6 videos and cleared on new searches.
-- **Bounded caches**: search cache only records which sources participated; new searches release previous result tracks no longer referenced by queue/current track.
-- **Color changes update CSS variables and application icons** (no re-render). Default `aurora` stays lightweight; only when the Glass effect is enabled does it use `backdrop-filter` blur on a few large panels.
-- Active pages refresh track IDs every two minutes. The registry prunes unused entries after 45 minutes, or 12 minutes above 3,000 entries, on the next eligible registration or refresh. Resolving tracks are protected. A suspended page may need to repeat a search.
-- Backend resolving uses background workers (`MUSICDL_RESOLVE_WORKERS`) plus a priority thread for playback; new searches drop stale queued background jobs.
+<p align="center">
+  <img src="docs/images/android-home.png" width="32%" alt="发现页与本地曲库">
+  <img src="docs/images/android-sources.png" width="32%" alt="同时勾选多个音源">
+  <img src="docs/images/android-player.png" width="32%" alt="展开播放器与播放队列">
+</p>
 
-## Features
+**发现**　轻点标签切换站点，点「音源」可以多选。输入 BV 号查看分 P，点曲目播放，点 ＋ 加入歌单。APK 内置原生搜索和播放解析器，手机可以独立使用。
 
-- **Index search + background resolving**: quick index metadata; SSE updates of format/size/state; clicking an unresolved track prioritises it; retries; auto-skip stops after 3 consecutive failures. Single-row play adds only that track to the queue; Play All / Shuffle are bulk actions.
-- **Multiple sources**: toggle musicdl sources in settings; only Bilibili enabled by default. Index-capable sources are marked in settings and controlled by the global “use index search” switch; one unified per-source limit slider (5–200).
-- **Filter memory**: active source chips persist in localStorage.
-- **Appearance** offers six palettes (Aurora, Noir, Ivory, Ocean, Forest and Sunset). The Glass switch preserves the selected palette. The old Glass preset migrates to Ivory with Glass enabled. Press `/` to focus search.
-- **Optional account login / Cookie manager**: sidebar **Account management** or Settings → Cookie lists every available source. **By default no cookies are stored and only musicdl's public interfaces are used.** You may open a source's official login page and save your own lawfully obtained cookies per source (Cookie header, JSON object or Netscape cookies.txt). Full values are never echoed back (only names/count/update time) and can be cleared anytime. See [SECURITY.md](SECURITY.md).
-- **Player**: queue, prev/next, order/list-loop/loop-one/shuffle, seeking, volume, spectrum, lyrics, MediaSession, shortcuts.
-- **Bilibili multi-part**: chevron only on true multi-P videos; parent shows total duration and `N P`; horizontal (dark scrollbar, wheel + drag), grid and vertical layouts, remembered. Each part is independent (play / add to playlist / play next / download / loop), with action buttons on hover.
-- **Downloads & library**, **tool status check**, **musicdl package updater** (validates import and rolls back on failure; never overwrites this front-end).
+**本地音乐**　导入文件或音乐目录，用虚拟文件夹整理。保存获授权的离线副本后，可以从下载任务查看进度。长按歌单可调顺序，轻点底部播放条可展开封面、进度和播放模式。
 
-## Cookie security & privacy
+**八个可选来源**　B 站、网易云音乐、酷狗音乐、喜马拉雅、苹果播客、维基共享、Apple Music 和 Deezer。后两者只提供官方试听。站点能返回搜索结果时，音频仍可能因授权、地区、网络或服务变化无法播放。
 
-Read the full [SECURITY.md](SECURITY.md) before using cookies. Key points:
+<sub>以上为实际界面截图，使用演示曲库和测试数据。两端的歌单和播放记录分别保存在本机。</sub>
 
-- **Cookies are equivalent to passwords.** Leakage can cause account takeover, data exposure or platform restrictions. Use only on a trusted local machine and prefer a dedicated throwaway/low-privilege account; never save cookies on shared computers.
-- Cookies are stored as **plaintext JSON** at local `webplayer/cookies.json`; only the matching source's musicdl requests carry them. The app never uploads them, never logs them, and never returns full values in the UI/API (only cookie names, count and update time).
-- `cookies.json`, `settings.json`, `webview_data/`, logs and downloads are in `.gitignore`. Never force-add them to Git, and never share cookies in screenshots, issues or chat.
-- Clear a source from the **🔑 Cookie** page, or delete `webplayer/cookies.json` to remove all. Re-acquire cookies after expiry/logout/password change.
-- Automated requests may trigger platform verification or rate limits; comply with each platform's terms and local laws. The feature is as-is for personal study; users bear all account/data/platform risks.
+## 安装与更新
 
-## Scope, fair use & acknowledgements
+| 平台 | 第一次使用 | 后续升级 |
+| --- | --- | --- |
+| Windows x64 | 准备 Python 3.13 x64 和 WebView2，完整解压 ZIP，联网运行 `setup.cmd`，完成后打开 `Soundtrack.exe`。 | 在「设置 → 声轨软件更新」下载并校验，重启应用更新。源码目录用 Git 更新。 |
+| Android 8.0 及以上 | 下载并安装 `Soundtrack-Android.apk`，按系统提示确认。 | 在「设置 → 声轨软件更新」检查新版，确认覆盖安装即可。 |
 
-- **No paywall/DRM circumvention**: this project respects copyright and platform authorisation, and provides no capability to bypass paywalls or digital rights management. Login cookies only let you use musicdl-supported interfaces with your own lawful account; what a source can search or play is determined by platform authorisation and musicdl's upstream implementation. For example, without member cookies musicdl's public Apple Music interface only returns official preview clips; for full tracks please use the official app or an authorised account. Please support legitimate music.
-- **Upstream changes**: platform APIs and musicdl integrations are maintained upstream. Some sources or tracks may become unavailable due to platform changes, region or account restrictions. This project makes no guarantee about source availability.
-- **Unofficial & licensing**: this is an unofficial third-party UI, not affiliated with or endorsed by musicdl's author. Copyright notices and licenses of musicdl and its contributors apply to upstream portions. If you distribute or modify this project, read and comply with the upstream license and keep the original author attribution and source links.
-- **Personal study only**: do not use for commercial infringement, bulk scraping or violating platform rules.
+软件更新使用 GitHub Releases，下载可选 gh-proxy.com 加速。Windows 里的「musicdl 解析组件」只更新底层 Python 依赖。
 
-## Structure
+## 来源与隐私
 
-```
-app.py              Flask routes, search SSE, media proxy, downloads, parts & cookie APIs
-desktop.py          desktop launcher (starts the native host and local service)
-native/             C# host, audio session integration and build tools (source archive)
-search_engine.py    client manager, track registry, index search stream (based on musicdl)
-resolver.py         background resolve queue, priority, SSE, stale-job clearing
-bili_index.py       Bilibili index / part resolution / parent total duration
-source_index.py / source_generic.py
-cookie_store.py     local cookie parsing/storage/status (never echoes values)
-settings_store.py / local_library.py / playlists.py / updater.py / deps.py
-static/app.js       shell, filter memory, search
-static/results.js   data-driven results / virtual scrolling / event delegation
-static/events.js    SSE updates, resolve wait/retry
-static/player.js    playback, queue, loops, shortcuts
-static/parts.js     parts panel, 24-card chunks, horizontal wheel/drag
-static/theme.js     six palettes and a glass switch, static/theme-boot.js first-paint theme restore
-static/cookies.js   Cookie management page
-static/desktop.js   frameless titlebar and window buttons (chrome.webview.postMessage)
-static/contrast.css high-contrast overrides for light themes
-static/themes.css / cookies.css / desktop.css
-SECURITY.md         Cookie usage risks & privacy
-```
+感谢 [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl) 及其贡献者为桌面版提供的音源支持。声轨是独立开发的第三方播放器，与上游无隶属或背书关系。Windows 通过安装脚本获取依赖，Android 使用独立实现的站点适配器。请遵守[上游使用说明](https://pypi.org/project/musicdl/2.14.2/)和各平台规则，仅收听和保存获授权的内容。
 
-With sincere thanks to [CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl) and all contributors. For personal study and research only.
+Windows 的登录 Cookie 可选，启用后以明文保存在本机。请勿分享使用过的安装目录。详见[安全与隐私说明](SECURITY.md)。
