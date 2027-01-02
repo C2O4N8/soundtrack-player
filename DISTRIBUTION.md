@@ -13,7 +13,7 @@
 
 搜索先返回轻量结果。点击播放或下载时，后端按曲目标识取得可用信息。持久化歌单用保存的条目重建临时标识，单曲下载保持播放队列不变。下载任务创建时固定目标文件夹，同名文件追加序号。默认 `webplayer/downloads/` 会扫描已有音频。自定义目录只登记本应用保存的文件。切换目录不搬动历史文件。
 
-外观、筛选等偏好在当前本机地址的 localStorage 中，换端口会使用另一份偏好。六套配色共用同一图形。磨砂是独立开关。EXE 的静态文件图标是星夜紫，运行中的窗口与音频会话采用选定配色。系统固定快捷方式或部分音量面板可能沿用缓存。
+外观、筛选等偏好在当前本机地址的 localStorage 中，换端口会使用另一份偏好。六套配色共用同一图形。磨砂是独立开关。Windows 宿主通过 `native/DesktopGlass.cs` 应用桌面模糊，监听节能和视觉设置变化，前端收到成功消息后才移除不透明背景。EXE 的静态文件图标是星夜紫，运行中的窗口与音频会话采用选定配色。系统固定快捷方式或部分音量面板可能沿用缓存。
 
 ## Windows 试用
 
@@ -44,4 +44,4 @@
 
 先在 Windows 完成安装。在 `webplayer` 目录运行 `python export_release.py`，两个压缩包会写入该目录的 `dist/`。脚本按固定清单导出，在临时目录重新构建宿主并检查 ZIP 完整性。不会上传、提交或启动播放器。
 
-后端测试在项目虚拟环境中逐个运行 `tests/test_track_cache.py`、`tests/test_download_dir.py` 和 `tests/test_playlist_token.py`。离线界面测试 `tests/ui_smoke.py`、`tests/test_playlist_ui.py` 和图标生成器 `native/build_icon.py` 还需要开发环境安装 Playwright 及 Chromium。更新图标后运行 `native/build.ps1` 重建。设置 `MUSICDL_AUTO_UPDATE=0` 可在验证时关闭自动更新。
+后端测试在项目虚拟环境中逐个运行 `tests/test_track_cache.py`、`tests/test_download_dir.py` 和 `tests/test_playlist_token.py`。离线界面测试 `tests/ui_smoke.py`、`tests/glass_ui.py`、`tests/test_playlist_ui.py` 和图标生成器 `native/build_icon.py` 还需要开发环境安装 Playwright 及 Chromium。更新图标后运行 `native/build.ps1` 重建。设置 `MUSICDL_AUTO_UPDATE=0` 可在验证时关闭自动更新。

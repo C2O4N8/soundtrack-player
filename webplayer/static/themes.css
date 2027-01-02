@@ -233,3 +233,90 @@ html.glass-on .results-head{background:color-mix(in srgb,var(--ink) 95%,var(--gl
 .glass-on .row:hover{background:color-mix(in srgb,var(--ink-2) 72%,transparent)}
 #allSourcesBtn[aria-pressed=true]{background:var(--grad);color:var(--on-accent)}
 @media (max-width:940px) { .nav-item,.tool-btn{padding-inline:0} }
+
+/* Windows supplies the blurred pixels. One tint covers the canvas, never the text.
+   A transparent WebView is enabled only after the host acknowledges glass:ready. */
+html.glass-on.desktop-glass{
+  --glass-luma:#080911;
+  --glass-color:color-mix(in srgb,var(--ink-4) var(--glass-tint),var(--glass-luma));
+  --glass-layer:color-mix(in srgb,var(--glass-luma) var(--glass-brightness),transparent);
+  --glass-edge:rgb(255 255 255 / calc(.42 * var(--glass-highlight)));
+  --glass-depth:rgb(8 10 22 / calc(.32 * var(--glass-shadow)));
+  --rim:rgb(255 255 255 / calc(.24 * var(--glass-highlight)));
+  --glint:var(--glass-edge);--sheen:rgb(255 255 255 / calc(.13 * var(--glass-highlight)));
+  --edge:rgb(255 255 255 / calc(.09 * var(--glass-highlight)));
+  --rail:color-mix(in srgb,var(--ink-2) 23%,transparent);
+  --field:color-mix(in srgb,var(--ink-2) 35%,transparent);
+  --panel:color-mix(in srgb,var(--ink-2) 78%,transparent);
+  background:transparent
+}
+html.desktop-glass[data-theme=ivory]{--glass-luma:white}
+html.desktop-glass body{
+  background:color-mix(in srgb,var(--glass-color) var(--glass-wash),transparent);
+  box-shadow:inset 0 0 0 1px var(--glass-edge)
+}
+html.desktop-glass :is(.player,.side-tools,.search){
+  background-color:color-mix(in srgb,var(--glass-layer) 55%,var(--rail));
+  box-shadow:inset 0 1px var(--glass-edge),0 3px 18px -7px var(--glass-depth)
+}
+html.desktop-glass .search{background-color:var(--field)}
+html.glass-on.desktop-glass .results-head{
+  background:color-mix(in srgb,var(--ink) 82%,transparent);
+  backdrop-filter:blur(12px) saturate(var(--glass-saturation))
+}
+html.desktop-glass.glass-on :is(.side-drawer.open,.lyrics-panel.open,#appearancePanel,.modal-card){
+  backdrop-filter:blur(calc(14px + var(--glass-blur))) saturate(var(--glass-saturation));
+  box-shadow:inset 0 1px var(--glass-edge),0 14px 46px var(--glass-depth),0 2px 8px #0001
+}
+/* Match the wash to the foreground, retaining the selected palette in the swatches. */
+html.desktop-glass[data-glass-ink=dark]{--glass-luma:white;--glass-color:color-mix(in srgb,#e6eaff var(--glass-tint),white)}
+html.desktop-glass[data-glass-ink=light]{--glass-luma:#080911;--glass-color:color-mix(in srgb,#242339 var(--glass-tint),#080911)}
+html.desktop-glass[data-glass-ink=light] body{
+  --text:#fff;--muted:#f6f7ff;--muted-2:#ebedf8;--ink-2:#151621;
+  --ink-3:#272836;--ink-4:#424353;--ink:#0c0e18;--line:#ffffff24;--line-2:#ffffff42;
+  --on-accent:#131524;--amber:#ece3ff;--coral:#ffd6f4;--grad:linear-gradient(115deg,var(--amber),var(--coral));
+  --tint:#ffffff23;--panel:#151621de;--rail:#14172547;--field:#14172561;
+  --glass-layer:rgb(10 11 22 / var(--glass-brightness));color-scheme:dark
+}
+html.desktop-glass[data-glass-ink=dark] body{
+  --text:#091323;--muted:#162038;--muted-2:#263149;--ink-2:#fdfdff;
+  --ink-3:#e4e6f0;--ink-4:#c2c9dc;--ink:#f4f6fb;--line:#14224223;--line-2:#14224240;
+  --on-accent:white;--amber:#44328f;--coral:#782765;--grad:linear-gradient(115deg,var(--amber),var(--coral));
+  --tint:#3529771a;--panel:#f8faffde;--rail:#f8faff57;--field:#ffffff75;
+  --glass-layer:rgb(255 255 255 / var(--glass-brightness));color-scheme:light
+}
+html.desktop-glass body{
+  text-shadow:0 1px 3px color-mix(in srgb,var(--ink) 65%,transparent)
+}
+html.desktop-glass :is(button,.modal-card,.side-drawer,.lyrics-panel,#appearancePanel){text-shadow:none}
+html.desktop-glass #appearancePanel{background-color:color-mix(in srgb,var(--ink-2) 93%,transparent)}
+html.desktop-glass #themeSelect button{color:inherit}
+html.desktop-glass .search:focus-within{box-shadow:0 0 0 3px var(--tint)}
+html.desktop-glass[data-glass-ink=dark] .record-art svg{color:#495571}
+#appearancePanel{max-height:calc(100dvh - 125px);overflow-y:auto;overscroll-behavior:contain}
+#appearancePanel:has(#glassSettings:not([hidden])){width:min(355px,100vw - 34px)}
+#glassSettings{font-size:13px;line-height:1.55}
+#glassStatus,.glass-note{font-size:12px;color:var(--muted);margin:7px 0 0}
+#glassControls{display:grid;gap:10px;margin-top:14px}
+.glass-row,.glass-range{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#glassControls output{font-variant-numeric:tabular-nums;text-align:right;color:var(--amber);font-weight:600}
+#glassControls input{display:block;min-width:0;flex:1;width:100%;margin:0;height:19px;cursor:pointer;accent-color:var(--amber)}
+#glassInk{display:flex;gap:2px;padding:3px;background:var(--line);border-radius:10px}
+#glassInk button{border-radius:8px;font-size:12px;padding:5px 9px;color:var(--muted)}
+#glassInk button[aria-pressed=true]{color:var(--text);background:var(--ink-3);box-shadow:0 1px 4px #0002;font-weight:600}
+#glassTuning{border-top:1px solid var(--line-2)}
+#glassTuning summary{cursor:pointer;padding-top:11px}
+#glassRanges{display:grid;gap:10px;margin:13px 0}
+.glass-range{display:grid;grid-template-columns:72px minmax(0,1fr) 42px 22px;font-size:12px}
+.glass-default{width:22px;height:22px;font-size:17px;line-height:1;border-radius:50%;color:var(--muted)}
+.glass-default:disabled{cursor:default;opacity:.47}
+.glass-default:enabled:hover{background:var(--tint);color:var(--text)}
+#glassReset{justify-self:end;color:var(--amber);font-size:12px;padding:6px 10px;border-radius:8px;background:var(--tint)}
+#glassReset:hover{background:var(--line-2)}
+#glassControls input:focus-visible,#glassTuning summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  html.glass-on body{background:var(--ink)}
+  html.glass-on :is(.side-drawer.open,.lyrics-panel.open,#appearancePanel,.modal-card){
+    background:var(--ink-2);backdrop-filter:none
+  }
+}

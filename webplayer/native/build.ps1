@@ -9,16 +9,16 @@ Push-Location -LiteralPath $here
 try {
     & $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 `
         /win32icon:"..\static\soundtrack.ico" `
-        /resource:"..\static\soundtrack.ico",aurora.ico `
-        /resource:"..\static\soundtrack-noir.ico",noir.ico `
-        /resource:"..\static\soundtrack-ivory.ico",ivory.ico `
-        /resource:"..\static\soundtrack-ocean.ico",ocean.ico `
-        /resource:"..\static\soundtrack-forest.ico",forest.ico `
-        /resource:"..\static\soundtrack-sunset.ico",sunset.ico `
+        /resource:..\static\soundtrack.ico,aurora.ico `
+        /resource:..\static\soundtrack-noir.ico,noir.ico `
+        /resource:..\static\soundtrack-ivory.ico,ivory.ico `
+        /resource:..\static\soundtrack-ocean.ico,ocean.ico `
+        /resource:..\static\soundtrack-forest.ico,forest.ico `
+        /resource:..\static\soundtrack-sunset.ico,sunset.ico `
         /out:"$OutputName" `
         /r:System.Windows.Forms.dll /r:System.Drawing.dll `
         /r:"Microsoft.Web.WebView2.Core.dll" /r:"Microsoft.Web.WebView2.WinForms.dll" `
-        "SoundtrackHost.cs" "AudioSessions.cs"
+        "SoundtrackHost.cs" "AudioSessions.cs" "DesktopGlass.cs"
     if ($LASTEXITCODE -ne 0) { throw "编译失败 (exit $LASTEXITCODE)" }
     Get-Item "$here\$OutputName" | Select-Object Name, Length, LastWriteTime | Format-Table -AutoSize
 } finally {

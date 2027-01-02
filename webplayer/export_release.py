@@ -24,10 +24,10 @@ mobile.css panels.css parts.css settings.css style.css themes.css
 ASSETS += ["soundtrack" + suffix + ext
            for suffix in ("", "-noir", "-ivory", "-ocean", "-forest", "-sunset")
            for ext in (".svg", ".ico")]
-BUILD = "native/SoundtrackHost.cs native/AudioSessions.cs native/build.ps1".split()
+BUILD = "native/SoundtrackHost.cs native/AudioSessions.cs native/DesktopGlass.cs native/build.ps1".split()
 DEV = BUILD + """
 launcher/SoundtrackLauncher.cs launcher/build.ps1
-native/build_icon.py export_release.py tests/ui_smoke.py tests/test_playlist_ui.py
+native/build_icon.py export_release.py tests/ui_smoke.py tests/glass_ui.py tests/test_playlist_ui.py
 tests/test_playlist_token.py tests/test_track_cache.py tests/test_download_dir.py
 """.split()
 

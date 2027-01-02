@@ -27,6 +27,7 @@ namespace SoundtrackHost
         private const int DarkBg = 20, DarkBg2 = 18, DarkBg3 = 27;
 
         private WebView2 _web;
+        private DesktopGlass _glass;
         private readonly string _url;
         private readonly string _userDataDir;
         private readonly string _boundsFile;
@@ -67,7 +68,15 @@ namespace SoundtrackHost
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
+            _glass = new DesktopGlass(this);
             ApplyTheme();
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            if (_glass != null) _glass.Dispose();
+            _glass = null;
+            base.OnHandleDestroyed(e);
         }
 
         private void DwmSet(int attr, int value)
@@ -289,6 +298,10 @@ namespace SoundtrackHost
                     finally { _choosingFolder = false; }
                 }));
             }
+            else if (msg == "glass:on" || msg == "glass:off")
+            {
+                if (_glass != null) _glass.Request(_web, msg == "glass:on");
+            }
             else if (msg == "audio-started")
             {
                 RefreshMixer();
@@ -332,6 +345,7 @@ namespace SoundtrackHost
 
         protected override void WndProc(ref Message m)
         {
+            if (_glass != null) _glass.OnMessage(m);
             if (m.Msg == WM_NCLBUTTONDBLCLK && m.WParam.ToInt64() == HTCAPTION)
             {
                 // 自定义标题栏双击：自行切换最大化，避免 DefWindowProc 额外处理

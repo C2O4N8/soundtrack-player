@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/static/panels.css?v=0.3.0">
 <link rel="stylesheet" href="/static/settings.css?v=0.3.0">
 <link rel="stylesheet" href="/static/parts.css?v=0.3.0">
-<link rel="stylesheet" href="/static/themes.css?v=0.3.0">
+<link rel="stylesheet" href="/static/themes.css?v=0.3.0-glass2">
 <link rel="stylesheet" href="/static/cookies.css?v=0.3.0">
 <link rel="stylesheet" href="/static/desktop.css?v=0.3.0">
 <link rel="stylesheet" href="/static/contrast.css?v=0.3.0">
@@ -30,7 +30,31 @@
     <section id="appearancePanel" aria-label="外观" hidden>
       <h3>配色</h3>
       <div id="themeSelect" role="group" aria-label="界面配色"></div>
-      <button type="button" id="glassToggle" role="switch" aria-checked="false">磨砂玻璃<i></i></button>
+      <button type="button" id="glassToggle" role="switch" aria-checked="false" aria-controls="glassSettings">磨砂玻璃<i></i></button>
+      <div id="glassSettings" hidden>
+        <p id="glassStatus" role="status"></p>
+        <div id="glassControls" hidden>
+          <div class="glass-row">
+            <label for="glassTransparency">背景透明度</label>
+            <output for="glassTransparency" id="glassPercent"></output>
+          </div>
+          <input type="range" id="glassTransparency" min="20" max="100" step="1">
+          <div class="glass-row">
+            <span>文字颜色</span>
+            <div id="glassInk" role="group" aria-label="文字颜色">
+              <button type="button" data-ink="auto">随配色</button>
+              <button type="button" data-ink="dark">深色字</button>
+              <button type="button" data-ink="light">浅色字</button>
+            </div>
+          </div>
+          <details id="glassTuning">
+            <summary>玻璃参数（高级）</summary>
+            <div id="glassRanges"></div>
+            <p class="glass-note">面板饱和度和加强模糊作用于抽屉、歌词和弹窗。加强模糊设为 0 时保留基础磨砂。</p>
+          </details>
+          <button type="button" id="glassReset">恢复玻璃默认值</button>
+        </div>
+      </div>
     </section>
   </div>
   <button type="button" id="searchSettingsBtn" class="header-btn" title="设置" aria-label="设置"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span>设置</span></button>
@@ -349,7 +373,7 @@
 <script src="/static/panels.js?v=0.3.0"></script>
 <script src="/static/folders.js?v=0.3.0"></script>
 <script src="/static/playlists.js?v=0.3.0"></script>
-<script src="/static/theme.js?v=0.3.0"></script>
+<script src="/static/theme.js?v=0.3.0-glass2"></script>
 <script src="/static/desktop.js?v=0.3.0"></script>
 <script src="/static/cookies.js?v=0.3.0"></script>
 <script src="/static/settings.js?v=0.3.0"></script>
